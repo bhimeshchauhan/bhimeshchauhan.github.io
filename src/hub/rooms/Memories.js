@@ -1,7 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
 import Countdown from "../Countdown";
 import { memories } from "../data/memories";
+import useLocal from "../useLocal";
+import { Form, Disclose, Remove, PhotoInput, uid, today } from "../edit";
+import { Button } from "../ui";
+
 import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, Card, display } from "../ui";
 
 const Line = styled.ol`
@@ -23,7 +27,10 @@ const Line = styled.ol`
 const nice = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
 
 export default function Memories() {
-  const sorted = [...memories].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const [mine, setMine] = useLocal("ash-hub-my-memories-v1", []);
+  const [f, setF] = useState({ date: today(), title: "", body: "", image: "" });
+  const sorted = [...mine.map((m) => ({ ...m, mine: true })), ...memories].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const save = (close) => (e) => { e.preventDefault(); if (!f.title.trim()) return; setMine((l) => [{ id: uid(), ...f, title: f.title.trim(), body: f.body.trim() }, ...l]); setF({ date: today(), title: "", body: "", image: "" }); close(); };
   return (
     <>
       <Section >
@@ -35,18 +42,28 @@ export default function Memories() {
           <Countdown />
           <Line>
             {sorted.map((m) => (
-              <li key={m.date + m.title}>
+              <li key={m.id || m.date + m.title}>
                 <Reveal>
                   <Card>
                     <div className="when">{nice(m.date)}</div>
                     <h3>{m.title}</h3>
                     <p>{m.body}</p>
                     {m.image ? <img src={m.image} alt={m.title} loading="lazy" /> : null}
+                    {m.mine ? <p style={{ marginTop: "0.8rem" }}><Remove type="button" aria-label="Remove this memory" onClick={() => setMine((l) => l.filter((x) => x.id !== m.id))}>✕</Remove></p> : null}
                   </Card>
                 </Reveal>
               </li>
             ))}
           </Line>
+          <Disclose label="Add a memory">
+            {(close) => (
+              <Form onSubmit={save(close)}>
+                <div className="row"><input aria-label="Date" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /><input aria-label="Title" placeholder="What happened?" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
+                <textarea aria-label="Details" placeholder="Tell it the way you remember it…" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
+                <div className="row"><PhotoInput label={f.image ? "Change photo" : "Add a photo"} onPhoto={(image) => setF((x) => ({ ...x, image }))} /><Button type="submit">Add to our story</Button></div>
+              </Form>
+            )}
+          </Disclose>
         </Section>
       
     </>

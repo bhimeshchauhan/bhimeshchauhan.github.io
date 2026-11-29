@@ -3,19 +3,27 @@ import { motion } from "framer-motion";
 import HubLayout from "./HubLayout";
 import { ArtHero } from "./motion";
 import { byId } from "./artworks";
-import { Wrap, Eyebrow, H1, Section } from "./ui";
+import { rooms, themes } from "./config";
+import { Wrap, Catalog, H1, Section, accent } from "./ui";
 
 // Every room opens with its own painting. `kicker` is the small label, `lede` is one short line.
 export default function Room({ roomKey, art, title, kicker, lede, children }) {
+  const n = rooms.findIndex((r) => r.key === roomKey) + 1;
   return (
-    <HubLayout current={roomKey} title={title}>
-      <ArtHero art={byId[art]}>
+    <HubLayout current={roomKey} title={title} theme={themes[roomKey]}>
+      <ArtHero art={byId[art]} liquid fx={(themes[roomKey] || {}).fx}>
         <Wrap>
-          <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}>
-            {kicker ? <Eyebrow>{kicker}</Eyebrow> : null}
-            <H1 style={{ fontSize: "clamp(2.3rem, 7vw, 4.4rem)", margin: "0 0 0.5rem" }}>{title}</H1>
-            {lede ? <p style={{ color: "#f3efe2", fontSize: "clamp(1rem, 2.4vw, 1.2rem)", lineHeight: 1.5, margin: 0, maxWidth: "36rem", textShadow: "0 1px 14px rgba(5,7,24,.9)" }}>{lede}</p> : null}
-          </motion.div>
+          <div>
+            {kicker ? <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}><Catalog><b>{n ? `Nº ${String(n).padStart(2, "0")}` : "Nº"}</b>{kicker}</Catalog></motion.div> : null}
+            <H1 style={{ fontSize: "clamp(2.8rem, 9vw, 6.4rem)", letterSpacing: "-0.035em", margin: "0 0 0.9rem" }}>
+              {title.split(" ").map((w, i) => (
+                <span key={i} style={{ display: "inline-block", marginRight: "0.26em", overflow: "hidden", padding: "0.05em 0 0.14em", verticalAlign: "top" }}>
+                  <motion.span style={{ display: "inline-block" }} initial={{ y: "115%", rotate: 4 }} animate={{ y: 0, rotate: 0 }} transition={{ duration: 1, delay: 0.35 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}>{w}</motion.span>
+                </span>
+              ))}
+            </H1>
+            {lede ? <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.9, ease: [0.22, 1, 0.36, 1] }} style={{ color: "#f3efe2", fontFamily: accent, fontSize: "clamp(1.2rem, 2.8vw, 1.7rem)", fontStyle: "italic", lineHeight: 1.35, margin: 0, maxWidth: "34rem", textShadow: "0 1px 14px rgba(5,7,24,.9)" }}>{lede}</motion.p> : null}
+          </div>
         </Wrap>
       </ArtHero>
       <Wrap><Section>{children}</Section></Wrap>

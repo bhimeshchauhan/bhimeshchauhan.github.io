@@ -3,8 +3,8 @@ import styled from "styled-components";
 import { motion, AnimatePresence } from "framer-motion";
 import Room from "../../hub/Room";
 import useLocal from "../../hub/useLocal";
-const TogetherMap = React.lazy(() => import("../../hub/TogetherMap"));
 import { Eyebrow, H3, GhostButton, hand, display } from "../../hub/ui";
+const TogetherMap = React.lazy(() => import("../../hub/TogetherMap"));
 
 // Our shared bucket list as a scrapbook: tilted Polaroids on a corkboard, a hand-drawn map, ink stamps when something is done.
 // For now it saves on this device only; swapping useLocal for a shared database is the one change needed to share it.

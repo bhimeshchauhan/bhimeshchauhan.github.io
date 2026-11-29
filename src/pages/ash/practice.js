@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Room from "../../hub/Room";
 import Firsts from "../../hub/rooms/Firsts";
+import { Garden } from "../../hub/signatures";
 import { Tabs, Swap, Stagger, Item, CountUp } from "../../hub/motion";
 import useLocal from "../../hub/useLocal";
 import { Card, Grid, H3, Button, display } from "../../hub/ui";
@@ -40,11 +41,11 @@ function Log() {
 }
 
 export default function Practice() {
-  const [tab, setTab] = useState("log");
+  const [tab, setTab] = useState("garden");
   return (
     <Room roomKey="practice" art="bellows" kicker="Practice" title="The things you're learning" lede="Log a session in ten seconds. Watch the minutes add up, and the trail fill in.">
-      <Tabs tabs={[["log", "Log"], ["trail", "Trail of firsts"]]} value={tab} onChange={setTab} id="prac" />
-      <Swap k={tab}>{tab === "log" ? <Log /> : <Firsts />}</Swap>
+      <Tabs tabs={[["garden", "Garden"], ["log", "Log"], ["trail", "Trail of firsts"]]} value={tab} onChange={setTab} id="prac" />
+      <Swap k={tab}>{tab === "garden" ? <Garden /> : tab === "log" ? <><Garden /><Log /></> : <Firsts />}</Swap>
     </Room>
   );
 }

@@ -76,36 +76,50 @@ export const Hand = styled.span`
 
 // Gold-leaf frame with a small Klimt-style spiral in the corner.
 export const glass = css`
-  background: linear-gradient(160deg, rgba(14, 22, 66, 0.78), rgba(8, 12, 40, 0.78));
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
-  border: 1px solid rgba(232, 194, 107, 0.3);
-  border-radius: 18px;
-  box-shadow: 0 10px 40px rgba(0, 0, 8, 0.4), inset 0 0 0 1px rgba(255, 240, 190, 0.04);
+  background: linear-gradient(160deg, rgba(var(--card, 14, 22, 66), 0.62), rgba(var(--card, 14, 22, 66), 0.5));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid color-mix(in srgb, var(--gold) 16%, transparent);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 8, 0.32);
   position: relative;
 `;
 
-export const Card = styled(motion.article).attrs({ whileHover: { y: -5, scale: 1.012 }, whileTap: { scale: 0.99 }, transition: { type: "spring", stiffness: 320, damping: 22 } })`
+// Quiet by default: hairline border, generous padding, a small lift. The one card that matters on a page is a <Feature>.
+export const Card = styled(motion.article).attrs({ whileHover: { y: -3 }, whileTap: { scale: 0.995 }, transition: { type: "spring", stiffness: 320, damping: 26 } })`
   ${glass}
-  padding: clamp(1.1rem, 3vw, 1.6rem);
+  padding: clamp(1.3rem, 3vw, 2rem);
+  p { color: var(--muted); line-height: 1.7; margin: 0 0 0.9rem; }
+  p:last-child { margin-bottom: 0; }
+  strong, b { color: var(--cream); }
+  a { color: var(--gold2); text-decoration-color: color-mix(in srgb, var(--gold) 45%, transparent); text-underline-offset: 3px; }
+  a:hover { color: #fff; }
+`;
+
+// The single gilded card: brighter border, a Klimt spiral in the corner, more room.
+export const Feature = styled(Card)`
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+  box-shadow: 0 24px 70px rgba(0, 0, 8, 0.5), 0 0 0 1px rgba(255, 240, 190, 0.05) inset, 0 0 60px color-mix(in srgb, var(--gold) 8%, transparent);
+  padding: clamp(1.6rem, 4vw, 2.6rem);
   &::after {
     background:
       radial-gradient(circle at 50% 50%, transparent 3px, var(--gold) 3.5px, var(--gold) 4.5px, transparent 5px),
-      radial-gradient(circle at 50% 50%, transparent 8px, rgba(232, 194, 107, 0.55) 8.5px, rgba(232, 194, 107, 0.55) 9.5px, transparent 10px);
-    content: "";
-    height: 22px;
-    opacity: 0.7;
-    pointer-events: none;
-    position: absolute;
-    right: 12px;
-    top: 12px;
-    width: 22px;
+      radial-gradient(circle at 50% 50%, transparent 8px, color-mix(in srgb, var(--gold) 55%, transparent) 8.5px, color-mix(in srgb, var(--gold) 55%, transparent) 9.5px, transparent 10px);
+    content: ""; height: 22px; opacity: 0.8; pointer-events: none; position: absolute; right: 14px; top: 14px; width: 22px;
   }
-  p { color: var(--muted); line-height: 1.65; margin: 0 0 0.9rem; }
-  p:last-child { margin-bottom: 0; }
-  strong, b { color: var(--cream); }
-  a { color: var(--gold2); text-decoration-color: rgba(232, 194, 107, 0.45); text-underline-offset: 3px; }
-  a:hover { color: #fff; }
+`;
+
+// Editorial bits: a catalogue number, a big italic pull-quote and a drop cap.
+export const Catalog = styled.p`
+  color: var(--gold2); font-family: ${sans}; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.28em; margin: 0 0 1rem; text-shadow: 0 1px 10px rgba(4, 7, 28, 0.95); text-transform: uppercase;
+  b { color: var(--rose); font-family: ${accent}; font-size: 1.5em; font-style: italic; font-weight: 500; letter-spacing: 0; margin-right: 0.7em; text-transform: none; }
+`;
+export const Quote = styled.blockquote`
+  color: var(--cream); font-family: ${accent}; font-size: clamp(1.5rem, 3.6vw, 2.3rem); font-style: italic; font-weight: 500; letter-spacing: -0.005em; line-height: 1.22; margin: 0;
+  &::before { color: var(--gold); content: "“"; display: block; font-family: ${display}; font-size: 4rem; font-style: normal; line-height: 0.6; margin-bottom: 0.6rem; }
+`;
+export const DropCap = styled.p`
+  &::first-letter { color: var(--gold2); float: left; font-family: ${display}; font-size: 3.6em; font-weight: 600; line-height: 0.82; margin: 0.06em 0.12em 0 0; }
 `;
 
 export const Grid = styled.div`
@@ -118,10 +132,10 @@ export const Grid = styled.div`
 
 const buttonStyle = css`
   align-items: center;
-  background: linear-gradient(135deg, #f6e3a6, #e8c26b 55%, #c99a3d);
+  background: linear-gradient(135deg, var(--gold2), var(--gold) 55%, var(--gold));
   border: 0;
   border-radius: 999px;
-  box-shadow: 0 6px 24px rgba(232, 194, 107, 0.28);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--gold) 28%, transparent);
   && { color: #14122a; }
   cursor: pointer;
   display: inline-flex;
@@ -132,16 +146,16 @@ const buttonStyle = css`
   min-height: 46px;
   padding: 0 1.4rem;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  &:hover { box-shadow: 0 10px 32px rgba(232, 194, 107, 0.42); transform: translateY(-2px); }
+  transition: translate 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.2s ease;
+  &:hover { box-shadow: 0 10px 32px color-mix(in srgb, var(--gold) 42%, transparent); }
   &:disabled { cursor: not-allowed; filter: grayscale(0.7); opacity: 0.5; transform: none; }
 `;
-export const Button = styled.button`${buttonStyle}`;
-export const ButtonLink = styled.a`${buttonStyle}`;
+export const Button = styled.button.attrs({ "data-magnetic": true })`${buttonStyle}`;
+export const ButtonLink = styled.a.attrs({ "data-magnetic": true })`${buttonStyle}`;
 
 export const GhostButton = styled.button`
   background: transparent;
-  border: 1px solid rgba(232, 194, 107, 0.45);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
   border-radius: 999px;
   color: var(--gold2);
   cursor: pointer;
@@ -150,14 +164,14 @@ export const GhostButton = styled.button`
   font-weight: 600;
   min-height: 42px;
   padding: 0 1.1rem;
-  &:hover { background: rgba(232, 194, 107, 0.12); }
+  &:hover { background: color-mix(in srgb, var(--gold) 12%, transparent); }
 `;
 
 // Klimt-ish ornamental divider: tiny gold tiles that fade in from the middle.
 export const Rule = styled.div`
   background:
     radial-gradient(circle, var(--gold) 1.5px, transparent 2px) 0 0 / 14px 10px repeat-x,
-    linear-gradient(90deg, transparent, rgba(232, 194, 107, 0.5), transparent) center / 100% 1px no-repeat;
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 50%, transparent), transparent) center / 100% 1px no-repeat;
   height: 10px;
   margin: clamp(1.8rem, 5vw, 3rem) 0;
   opacity: 0.8;
