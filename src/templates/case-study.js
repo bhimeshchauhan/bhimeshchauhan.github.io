@@ -37,7 +37,7 @@ const CaseStudyTemplate = ({ pageContext }) => {
   return (
     <Layout
       seo={{
-        title: study.title,
+        title: study.seo.title || study.title,
         description: study.seo.description,
         pathname,
         type: "article",

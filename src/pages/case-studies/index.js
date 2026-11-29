@@ -15,7 +15,7 @@ const CaseStudiesPage = () => {
   return (
     <Layout
       seo={{
-        title: "Case Studies",
+        title: "Case Studies: Production AI, RAG, Healthcare",
         description,
         type: "website",
         structuredData: {

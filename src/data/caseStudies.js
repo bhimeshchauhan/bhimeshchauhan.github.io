@@ -43,6 +43,7 @@ const caseStudies = [
       "CI/CD"
     ],
     seo: {
+      title: "Wrangle: Photo-to-Travel-Guide Mobile App",
       description:
         "Case study: Bhimesh Chauhan built a mobile and backend platform that transforms travel photos into structured, privacy-conscious micro-guides.",
       keywords: [
@@ -97,6 +98,7 @@ const caseStudies = [
       "AWS"
     ],
     seo: {
+      title: "Scrubs Co-Pilot: Ambient Clinical AI",
       description:
         "Case study: Bhimesh Chauhan founded and built Scrubs Co-Pilot, an ambient clinical AI platform for structured medical documentation.",
       keywords: [
@@ -185,6 +187,7 @@ const caseStudies = [
       "Sentry"
     ],
     seo: {
+      title: "Ask Kindred: Production RAG Assistant",
       description:
         "Case study: Bhimesh Chauhan led Ask Kindred, a production RAG assistant serving about 200 daily active users across three customer companies.",
       keywords: [
@@ -292,6 +295,7 @@ const caseStudies = [
       "GitHub Actions"
     ],
     seo: {
+      title: "RareDaysAI: Multi-Tenant RAG Platform",
       description:
         "Case study: Bhimesh Chauhan built a reusable multi-tenant RAG platform with an npm SDK, CLI, config-as-code tenants and per-client cost attribution.",
       keywords: [
