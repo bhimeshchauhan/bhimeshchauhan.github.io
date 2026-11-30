@@ -90,7 +90,7 @@ function fetchBook(book) {
 }
 
 const BODY = `"Literata", Georgia, "Iowan Old Style", serif`;
-const isHeading = (p) => /^[A-Z0-9 .,'’:;—-]{3,60}$/.test(p) || (/^(CHAPTER|Chapter|BOOK|PART|STAVE) /.test(p) && p.length < 70);
+const isHeading = (p) => /^[A-Z0-9 .,'’:;—-]{3,60}$/.test(p) || /^[IVXLC]{1,7}$/.test(p) || (/^(CHAPTER|Chapter|BOOK|PART|STAVE) /.test(p) && p.length < 70);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // Turn a Gutenberg text into a flat word list (w), with a flag for "this word opens a paragraph" (ps)
@@ -509,7 +509,7 @@ function BookSheet({ b, saved, at, onPlace, onRead, onClose }) {
 }
 
 // Her private copy: it lives in the private ash-private bucket and the shelf shows it only on a device that has the key (or the git-ignored local file).
-const PRIVATE_BOOK = { id: "great-letters", private: true, v: 2, // bump v when the text is replaced, so devices do not keep an old cached copy
+const PRIVATE_BOOK = { id: "great-letters", private: true, v: 3, // bump v when the text is replaced, so devices do not keep an old cached copy
    shelf: "letters", title: "A Treasury of the World's Great Letters", author: "M. Lincoln Schuster", year: 1940, mins: 640, why: "The big 1940 anthology of letters from ancient days to his own time, with Schuster's notes on who wrote them and why. Her private copy: it opens only on devices that have the key." };
 const BY_ID = Object.fromEntries([...books, PRIVATE_BOOK].map((b) => [b.id, b]));
 const PERSONAL = [["reading", "Reading now"], ["next", "Up next"], ["done", "Finished"]];
