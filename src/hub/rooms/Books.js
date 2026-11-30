@@ -2,6 +2,9 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from "react
 import styled, { keyframes } from "styled-components";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors, useDraggable, useDroppable, pointerWithin, rectIntersection } from "@dnd-kit/core";
+import { SortableContext, useSortable, horizontalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import useLocal from "../useLocal";
 import { Eyebrow, H2, Lede, Reveal, display, hand } from "../ui";
 
@@ -175,6 +178,7 @@ const Shell = styled(motion.div)`
   .rd-cover.back { opacity: 0.95; }
   .rd-end { align-items: center; color: ${(p) => p.$t.mute}; display: flex; font-family: ${BODY}; font-style: italic; height: 100%; justify-content: center; text-align: center; }
   .rd-load { color: #f0e6cc; font-family: ${BODY}; text-align: center; }
+  .rd-retry { background: #f0e6cc; border: 0; border-radius: 999px; color: #2b2216; cursor: pointer; font: inherit; font-weight: 700; min-height: 40px; padding: 0 1.1rem; }
   .rd-load i { background: rgba(255, 255, 255, 0.15); border-radius: 3px; display: block; height: 4px; margin: 0.7rem auto 0; overflow: hidden; width: 160px; }
   .rd-load i b { background: #e8c26b; display: block; height: 100%; }
   .rd-foot { padding: 0.35rem clamp(10px, 3vw, 24px) 0.7rem; }
@@ -200,10 +204,10 @@ const Sheet = React.forwardRef(function Sheet({ html, n, side, padX, padT, textH
   );
 });
 
-function Reader({ book, onClose }) {
+function Reader({ book, saved, setSaved, onStart, onFinish, onClose }) {
   const [T, setT] = useState(null);
   const [err, setErr] = useState(false);
-  const [saved, setSaved] = useLocal("ash-hub-reader-v3", {});
+  const [tries, setTries] = useState(0);
   const [theme, setTheme] = useLocal("ash-hub-reader-theme2", "paper");
   const [size, setSize] = useLocal("ash-hub-reader-size3", typeof window !== "undefined" && window.innerWidth < 600 ? 18 : 19);
   const [desk, setDesk] = useState(null);
@@ -229,9 +233,9 @@ function Reader({ book, onClose }) {
 
   useEffect(() => {
     let live = true;
-    fetch(`${BOOKS_URL}${book.id}.txt`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => live && setT(tokenize(t))).catch(() => live && setErr(true));
+    fetch(book.private ? `/ash/private/${book.id}.txt` : `${BOOKS_URL}${book.id}.txt`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => live && setT(tokenize(t))).catch(() => live && setErr(true));
     return () => { live = false; };
-  }, [book.id]);
+  }, [book.id, tries]);
 
   const wide = !!desk && desk.w >= 880;
   const pw = desk ? Math.max(220, Math.floor(Math.min(wide ? desk.w / 2 : desk.w, desk.h / 1.42, 560))) : 0;
@@ -269,8 +273,10 @@ function Reader({ book, onClose }) {
     if (pages && e.data >= 1 && e.data <= pages.length) {
       tok.current = pages[e.data - 1].a;
       setSaved((s) => ({ ...s, [book.id]: { t: tok.current, pct: Math.round((tok.current / T.w.length) * 100) } }));
+      if (onStart) onStart(book.id);
+      if (onFinish && e.data + (wide ? 1 : 0) >= pages.length) onFinish(book.id);
     }
-  }, [pages, T, book.id]); // eslint-disable-line
+  }, [pages, T, book.id, wide]); // eslint-disable-line
   const jump = (v) => { setCur(v); const f = lib(); if (f) f.turnToPage(v); };
   useEffect(() => {
     const k = (e) => { const f = lib(); if (e.key === "ArrowRight" && f) f.flipNext(); else if (e.key === "ArrowLeft" && f) f.flipPrev(); else if (e.key === "Escape") onClose(); };
@@ -306,7 +312,7 @@ function Reader({ book, onClose }) {
       </div>
       <div className="rd-desk" ref={deskRef}>
         {pw > 0 && <div className="rd-measure rd-text" ref={measureRef} style={{ height: textH, width: textW }} aria-hidden="true" />}
-        {err && <p className="rd-load">The book didn't load. Check your connection and try again.</p>}
+        {err && <p className="rd-load">The book didn't load. Check your connection, then <button type="button" className="rd-retry" onClick={() => { setErr(false); setTries((n) => n + 1); }}>try again</button>.</p>}
         {!err && !ready && <p className="rd-load">Setting the type…<i><b style={{ width: `${Math.round(prog * 100)}%` }} /></i></p>}
         {ready && (
           <Suspense fallback={<p className="rd-load">Opening…</p>}>
@@ -367,6 +373,7 @@ const LOOK = {
   "60433": { short: "Fanny Brawne", bg: "linear-gradient(90deg,#bcd2e6,#d7e5f2 50%,#a9c2da)", fg: "#1e3552", band: "#4d7098", mark: "✎", font: "hand" },
   "35977": { short: "Abelard & Heloise", bg: "linear-gradient(90deg,#e3cf9f,#efdfb4 50%,#d2bb84)", fg: "#5a1d22", band: "#8a2a30", mark: "✉︎", font: "hand" },
   "16182": { short: "Browning I", bg: "linear-gradient(90deg,#8a1f3a,#a8304f 50%,#741830)", fg: "#f6dfe3", band: "#f6dfe3", mark: "❦", font: "hand" },
+  "great-letters": { short: "Great Letters", bg: "linear-gradient(90deg,#ecdfc0,#f6ecd2 50%,#e0cfa6)", fg: "#b3262e", band: "#b3262e", mark: "✉︎", font: "hand" },
   "73891": { short: "Browning II", bg: "linear-gradient(90deg,#8a1f3a,#a8304f 50%,#741830)", fg: "#f6dfe3", band: "#f6dfe3", mark: "❦", font: "hand" },
   "42078": { short: "Austen's Letters", bg: "linear-gradient(90deg,#efd3d6,#f6e2e0 50%,#e3bcc2)", fg: "#5c2430", band: "#a8505f", mark: "✉︎", font: "hand" },
   "3193": { short: "Twain's Letters", bg: "linear-gradient(90deg,#1d4a44,#2b6a62 50%,#18403b)", fg: "#f1ead2", band: "#e6d9a8", mark: "✎", font: "hand" },
@@ -408,6 +415,16 @@ const Case = styled.div`
   .bk-plant { align-items: center; display: flex; flex-direction: column; position: relative; width: 74px; }
   .bk-plant .bk-lf { background: linear-gradient(135deg, #5aa25a, #2f6a3a); border-radius: 0 100% 0 100%; height: 44px; position: absolute; width: 22px; }
   .bk-plant .bk-pot { background: linear-gradient(90deg, #8a3b25, #b5532f 50%, #75301f); border-radius: 3px 3px 10px 10px; height: 38px; margin-top: 44px; width: 46px; }
+  .bk-mini { display: grid; gap: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bk-mini .bk-cell { min-width: 0; }
+  .bk-mini .bk-cell + .bk-cell { border-left: 6px solid #3a2314; box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.35); }
+  .bk-mini.bk-stack1 { grid-template-columns: minmax(0, 1fr); }
+  .bk-mini.bk-stack1 .bk-cell + .bk-cell { border-left: 0; box-shadow: none; }
+  .bk-ghost { border: 1px dashed rgba(232, 194, 107, 0.28); border-radius: 3px; box-sizing: border-box; }
+  .bk-mine { transition: background 0.2s; }
+  .bk-mine.bk-over { background: rgba(232, 194, 107, 0.1); outline: 1px dashed rgba(232, 194, 107, 0.6); outline-offset: -3px; }
+  .bk-back.bk-over { outline: 2px dashed rgba(232, 194, 107, 0.5); outline-offset: -8px; }
+  .bk-empty { align-self: center; color: rgba(240, 230, 204, 0.4); font-size: 0.85rem; font-style: italic; padding-left: 12px; }
 `;
 
 const Spine = styled(motion.button)`
@@ -437,11 +454,17 @@ const Backdrop = styled(motion.div)`
   .info .meta { color: #a89c80; font-size: 0.85rem; }
   .info .acts { align-items: center; display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
   .info .go { align-items: center; background: linear-gradient(135deg, #f7b2a8, #e8707e); border: 0; border-radius: 999px; box-shadow: 0 8px 22px rgba(232, 112, 126, 0.35); color: #3a1218; cursor: pointer; display: inline-flex; font: inherit; font-weight: 700; min-height: 46px; padding: 0 1.5rem; text-decoration: none; }
+  .info .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .info .chips button { background: none; border: 1px solid rgba(240, 230, 204, 0.3); border-radius: 999px; color: #d8ccaf; cursor: pointer; font: inherit; font-size: 0.82rem; min-height: 38px; padding: 0 0.85rem; }
+  .info .chips button.on { background: #e8c26b; border-color: #e8c26b; color: #2a1a06; font-weight: 700; }
+  @media (max-width: 560px) { .info .chips { justify-content: center; } }
   .info .x { background: none; border: 1px solid rgba(240, 230, 204, 0.35); border-radius: 999px; color: #f0e6cc; cursor: pointer; font: inherit; min-height: 44px; padding: 0 1.1rem; }
   @media (max-width: 560px) { .panel { flex-direction: column; text-align: center; } .info .acts { justify-content: center; } }
 `;
 
-function BookSheet({ b, saved, onRead, onClose }) {
+const PLACES = [["reading", "Reading now"], ["next", "Up next"], ["done", "Finished"], ["library", "Put back"]];
+
+function BookSheet({ b, saved, at, onPlace, onRead, onClose }) {
   const l = look(b);
   useEffect(() => {
     const k = (e) => { if (e.key === "Escape") onClose(); };
@@ -458,9 +481,12 @@ function BookSheet({ b, saved, onRead, onClose }) {
           <h3>{b.title}</h3>
           <p>{b.why}</p>
           <p className="meta">{b.mins ? `About ${b.mins >= 120 ? `${Math.round(b.mins / 60)} hours` : `${b.mins} minutes`}` : ""}{sv && sv.pct ? ` · ${sv.pct}% read` : ""}</p>
+          <div className="chips" role="group" aria-label="Move this book">
+            {PLACES.map(([key, label]) => <button key={key} type="button" className={at === key ? "on" : ""} aria-pressed={at === key} onClick={() => onPlace(key)}>{label}</button>)}
+          </div>
           <div className="acts">
             <button className="go" type="button" onClick={() => onRead(b)}>{sv && sv.t ? "Continue reading" : "Read"}</button>
-            <button className="x" type="button" onClick={onClose}>Back to the shelf</button>
+            <button className="x" type="button" onClick={onClose}>Close</button>
           </div>
         </div>
       </motion.div>
@@ -468,6 +494,11 @@ function BookSheet({ b, saved, onRead, onClose }) {
     document.body
   );
 }
+
+// Her private copy: the text lives in the git-ignored static/ash/private/ folder, so this book only appears on a machine that has the file.
+const PRIVATE_BOOK = { id: "great-letters", private: true, shelf: "letters", title: "A Treasury of the World's Great Letters", author: "M. Lincoln Schuster", year: 1940, mins: 640, why: "The big 1940 anthology of letters from ancient days to his own time, with Schuster's notes on who wrote them and why. Your private copy, kept on this computer only." };
+const BY_ID = Object.fromEntries([...books, PRIVATE_BOOK].map((b) => [b.id, b]));
+const PERSONAL = [["reading", "Reading now"], ["next", "Up next"], ["done", "Finished"]];
 
 const GROUPS = [{ key: "books", label: "Gothic & wild" }, { key: "classics", label: "Classics" }, { key: "letters", label: "Letters" }];
 
@@ -497,11 +528,94 @@ const Decor = ({ n, k }) => {
   );
 };
 
+// One spine: the same face on the shelf, in the lifted drag copy and everywhere else.
+function SpineBtn({ b, k, started, lifted, onOpen }) {
+  const l = look(b);
+  const d = dims(b, k);
+  const title = l.short || b.title;
+  return (
+    <Spine type="button" $l={l} $w={d.w} $h={d.ht} $fs={d.fs} $lean={lifted ? -3 : d.lean}
+      style={lifted ? { boxShadow: "0 30px 40px rgba(0, 0, 0, 0.55), inset 4px 0 6px rgba(255, 255, 255, 0.2), inset -4px 0 7px rgba(0, 0, 0, 0.5)", cursor: "grabbing" } : undefined}
+      whileHover={lifted ? undefined : { y: -18 }} whileTap={lifted ? undefined : { scale: 0.97 }} transition={{ type: "spring", stiffness: 320, damping: 20 }}
+      onClick={onOpen} aria-label={`${b.title} by ${b.author}`}>
+      <i className="bk-cap" />
+      <i className="bk-band" />
+      <span className="bk-mk" aria-hidden="true">{l.mark}</span>
+      <span className="bk-tt">{title}</span>
+      <span className="bk-au">{b.author.split(" ").pop()}</span>
+      <i className="bk-band" />
+      {started && <i className="bk-rib" aria-hidden="true" />}
+    </Spine>
+  );
+}
+
+// Library books can be picked up; the whole library is the drop zone that puts them back.
+function LibSpine({ b, k, started, onOpen }) {
+  const { setNodeRef, listeners, isDragging } = useDraggable({ id: b.id, data: { k } });
+  return (
+    <div ref={setNodeRef} {...listeners} style={{ alignSelf: "flex-end", flex: "none", opacity: isDragging ? 0.25 : 1, touchAction: "manipulation" }}>
+      <SpineBtn b={b} k={k} started={started} onOpen={onOpen} />
+    </div>
+  );
+}
+
+// Books on her own shelves can also be reordered by dragging along the shelf.
+function ShelfSpine({ b, k, started, onOpen }) {
+  const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({ id: b.id, data: { k } });
+  return (
+    <div ref={setNodeRef} {...listeners} style={{ alignSelf: "flex-end", flex: "none", opacity: isDragging ? 0.25 : 1, touchAction: "manipulation", transform: CSS.Translate.toString(transform), transition }}>
+      <SpineBtn b={b} k={k} started={started} onOpen={onOpen} />
+    </div>
+  );
+}
+
+// Where a library book was taken from: a dashed outline the same size, so putting it back is obvious.
+function Ghost({ b, k }) {
+  const d = dims(b, k);
+  return <div className="bk-ghost" aria-hidden="true" style={{ alignSelf: "flex-end", flex: "none", height: d.ht, width: d.w }} />;
+}
+
+function MyShelf({ id, label, ids, k, narrow, saved, onOpen }) {
+  const { setNodeRef, isOver } = useDroppable({ id });
+  const tall = Math.round(356 * k) + 38;
+  return (
+    <div className="bk-cell">
+      <div className="bk-scroll">
+        <div className="bk-inner">
+        <div ref={setNodeRef} className={`bk-row bk-mine${isOver ? " bk-over" : ""}`} style={{ minHeight: tall }}>
+          <div className="bk-tag" style={{ height: Math.max(120, Math.round(170 * k)) }}>{label}</div>
+          <SortableContext items={ids} strategy={horizontalListSortingStrategy}>
+            {ids.map((bid) => <ShelfSpine key={bid} b={BY_ID[bid]} k={k} started={!!(saved[bid] && saved[bid].t > 0)} onOpen={() => onOpen(BY_ID[bid])} />)}
+          </SortableContext>
+          {!ids.length && <span className="bk-empty">Drag a book here</span>}
+        </div>
+        <div className="bk-plank" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LibZone({ innerRef, children }) {
+  const { setNodeRef, isOver } = useDroppable({ id: "library" });
+  return <div className={`bk-back${isOver ? " bk-over" : ""}`} ref={(n) => { setNodeRef(n); innerRef.current = n; }}>{children}</div>;
+}
+
+const collide = (args) => { const hits = pointerWithin(args); return hits.length ? hits : rectIntersection(args); };
+
 export default function Books() {
   const [open, setOpen] = useState(null);
   const [pick, setPick] = useState(null);
-  const [saved] = useLocal("ash-hub-reader-v3", {});
-  const [avail, setAvail] = useState(typeof window !== "undefined" ? Math.min(window.innerWidth - 60, 1100) : 1000);
+  const [active, setActive] = useState(null);
+  const [saved, setSaved] = useLocal("ash-hub-reader-v3", {});
+  const [shelves, setShelves] = useLocal("ash-hub-shelves-v1", { reading: [], next: [], done: [] });
+  const [hasPrivate, setHasPrivate] = useState(false);
+  useEffect(() => {
+    let live = true;
+    fetch(`/ash/private/${PRIVATE_BOOK.id}.txt`, { method: "HEAD" }).then((r) => { if (live && r.ok && !/html/i.test(r.headers.get("content-type") || "")) setHasPrivate(true); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const [avail, setAvail] = useState(1000); // measured after mount; reading the window here would make the server and browser markup differ
   const backRef = useRef(null);
   useEffect(() => {
     const el = backRef.current;
@@ -512,14 +626,52 @@ export default function Books() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } })
+  );
   const close = useCallback(() => setOpen(null), []);
   const closePick = useCallback(() => setPick(null), []);
+  const keys = PERSONAL.map(([key]) => key);
+  const where = (id) => keys.find((key) => (shelves[key] || []).includes(id)) || "library";
+  // Move a book to a shelf (or back to the library), optionally just before another book.
+  const place = useCallback((id, to, beforeId) => setShelves((cur) => {
+    const out = {};
+    keys.forEach((key) => { out[key] = (cur[key] || []).filter((x) => x !== id); });
+    if (to !== "library") {
+      const old = (cur[to] || []).indexOf(id);
+      const at = beforeId ? (cur[to] || []).indexOf(beforeId) : -1;
+      let i = beforeId ? out[to].indexOf(beforeId) : -1;
+      if (i >= 0 && old >= 0 && old < at) i += 1;
+      if (i >= 0) out[to].splice(i, 0, id); else out[to].push(id);
+    }
+    return out;
+  }), []); // eslint-disable-line
+  // Starting a book puts it on Reading now; reaching the last page moves it to Finished.
+  const onStart = useCallback((id) => setShelves((cur) => {
+    if ((cur.reading || []).includes(id) || (cur.done || []).includes(id)) return cur;
+    return { reading: [...(cur.reading || []), id], next: (cur.next || []).filter((x) => x !== id), done: cur.done || [] };
+  }), [setShelves]);
+  const onFinish = useCallback((id) => setShelves((cur) => {
+    if ((cur.done || []).includes(id)) return cur;
+    return { reading: (cur.reading || []).filter((x) => x !== id), next: (cur.next || []).filter((x) => x !== id), done: [...(cur.done || []), id] };
+  }), [setShelves]);
+  const onDragEnd = ({ active: a, over }) => {
+    setActive(null);
+    if (!over) return;
+    const id = String(a.id);
+    const oid = String(over.id);
+    if (oid === id) return;
+    const to = oid === "library" || keys.includes(oid) ? oid : where(oid);
+    place(id, to, to !== "library" && oid !== to ? oid : undefined);
+  };
   const narrow = avail < 560;
   const k = narrow ? 0.8 : 1;
-  const all = books;
+  const k2 = narrow ? 0.55 : 0.62;
+  const started = (id) => !!(saved[id] && saved[id].t > 0);
   const items = [];
   GROUPS.forEach((g) => {
-    const list = all.filter((b) => (b.shelf || "books") === g.key);
+    const list = (hasPrivate ? [...books, PRIVATE_BOOK] : books).filter((b) => (b.shelf || "books") === g.key);
     if (list.length) { items.push({ tag: g.label }); list.forEach((b) => items.push({ b })); }
   });
   // Fill each shelf with as many spines as fit, then start the next shelf; never strand a divider at the end of a shelf.
@@ -538,52 +690,54 @@ export default function Books() {
   });
   if (cur.length) rows.push({ items: cur, used });
   return (
-    <>
+    <DndContext id="ash-shelves" sensors={sensors} collisionDetection={collide} onDragStart={({ active: a }) => setActive({ id: String(a.id), k: (a.data.current && a.data.current.k) || 1 })} onDragEnd={onDragEnd} onDragCancel={() => setActive(null)}>
       <Reveal>
-        <Eyebrow>The library</Eyebrow>
+        <Eyebrow>Her shelf</Eyebrow>
+        <H2>What she's reading.</H2>
+        <Lede>Drag a book from the library onto a shelf, or tap a book and choose one. Drag it back whenever. A book she starts lands on Reading now by itself, and moves to Finished at the last page.</Lede>
+      </Reveal>
+      <Case>
+        <div className="bk-frame">
+          <div className="bk-cornice" />
+          <div className={`bk-back bk-mini${narrow ? " bk-stack1" : ""}`}>
+            {PERSONAL.map(([key, label]) => <MyShelf key={key} id={key} label={label} ids={(shelves[key] || []).filter((x) => BY_ID[x])} k={k2} narrow={narrow} saved={saved} onOpen={setPick} />)}
+          </div>
+        </div>
+      </Case>
+      <Reveal>
+        <div style={{ marginTop: "3.5rem" }}><Eyebrow>The library</Eyebrow></div>
         <H2>Read something old and strange.</H2>
         <Lede>Gothic and psychological books, the great classics and real love letters, all public domain and all complete. Pull one off the shelf and turn its pages like a real book; it remembers where she stopped.</Lede>
       </Reveal>
       <Case>
         <div className="bk-frame">
           <div className="bk-cornice" />
-          <div className="bk-back" ref={backRef}>
+          <LibZone innerRef={backRef}>
             {rows.map((row, r) => (
               <div key={r} className={narrow ? "bk-scroll" : ""}>
                 <div className={narrow ? "bk-inner" : ""}>
-                <div className="bk-row">
-                  {row.items.map((it, i) => {
-                    if (it.tag) return <div key={`t${i}`} className="bk-tag" style={{ height: Math.round(170 * k) }}>{it.tag}</div>;
-                    const b = it.b;
-                    const l = look(b);
-                    const d = dims(b, k);
-                    const title = l.short || b.title;
-                    return (
-                      <Spine key={b.id} type="button" $l={l} $w={d.w} $h={d.ht} $fs={d.fs} $lean={d.lean}
-                        whileHover={{ y: -18 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                        onClick={() => setPick(b)} aria-label={`${b.title} by ${b.author}`}>
-                        <i className="bk-cap" />
-                        <i className="bk-band" />
-                        <span className="bk-mk" aria-hidden="true">{l.mark}</span>
-                        <span className="bk-tt">{title}</span>
-                        <span className="bk-au">{b.author.split(" ").pop()}</span>
-                        <i className="bk-band" />
-                        {saved[b.id] && saved[b.id].t > 0 && <i className="bk-rib" aria-hidden="true" />}
-                      </Spine>
-                    );
-                  })}
-                  {avail - row.used > 150 * k && <div className="bk-decor"><Decor n={r} k={k} /></div>}
-                </div>
-                <div className="bk-plank" />
+                  <div className="bk-row">
+                    {row.items.map((it, i) => {
+                      if (it.tag) return <div key={`t${i}`} className="bk-tag" style={{ height: Math.round(170 * k) }}>{it.tag}</div>;
+                      return where(it.b.id) === "library"
+                        ? <LibSpine key={it.b.id} b={it.b} k={k} started={started(it.b.id)} onOpen={() => setPick(it.b)} />
+                        : <Ghost key={it.b.id} b={it.b} k={k} />;
+                    })}
+                    {avail - row.used > 150 * k && <div className="bk-decor"><Decor n={r} k={k} /></div>}
+                  </div>
+                  <div className="bk-plank" />
                 </div>
               </div>
             ))}
-          </div>
+          </LibZone>
         </div>
       </Case>
-      <p style={{ color: "var(--muted)", fontSize: "0.82rem", marginTop: "1rem" }}>Texts from Project Gutenberg, in the public domain. A red ribbon marks a book she has started.</p>
-      <AnimatePresence>{pick && <BookSheet key={pick.id} b={pick} saved={saved} onClose={closePick} onRead={(b) => { setPick(null); setOpen(b); }} />}</AnimatePresence>
-      <AnimatePresence>{open && <Reader key={open.id} book={open} onClose={close} />}</AnimatePresence>
-    </>
+      <p style={{ color: "var(--muted)", fontSize: "0.82rem", marginTop: "1rem" }}>Texts from Project Gutenberg, in the public domain. A red ribbon marks a book she has started. Press and drag a book to move it; a dashed outline shows where it came from.</p>
+      <DragOverlay dropAnimation={{ duration: 280, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.1)" }} zIndex={90}>
+        {active && BY_ID[active.id] ? <SpineBtn b={BY_ID[active.id]} k={active.k} started={started(active.id)} lifted /> : null}
+      </DragOverlay>
+      <AnimatePresence>{pick && <BookSheet key={pick.id} b={pick} saved={saved} at={where(pick.id)} onPlace={(to) => place(pick.id, to)} onClose={closePick} onRead={(b) => { setPick(null); setOpen(b); }} />}</AnimatePresence>
+      <AnimatePresence>{open && <Reader key={open.id} book={open} saved={saved} setSaved={setSaved} onStart={onStart} onFinish={onFinish} onClose={close} />}</AnimatePresence>
+    </DndContext>
   );
 }
