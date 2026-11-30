@@ -3,5 +3,8 @@ project_id = "bhimeshchauhan-github-io"
 [functions.instagram-feed]
 verify_jwt = false
 
+[functions.ash-private-book]
+verify_jwt = false   # checks its own secret key (x-ash-key); the book is private
+
 [functions.mcp]
 verify_jwt = false   # public on purpose: read-only site content, protected by the limiter

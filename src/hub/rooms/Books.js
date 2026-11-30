@@ -76,6 +76,19 @@ export const books = [
 
 // The book texts live in a public Supabase Storage bucket (ash-books), one file per book, and are fetched only when she opens one.
 const BOOKS_URL = process.env.GATSBY_BOOKS_URL || "https://svrkaceygixujjakhfsl.supabase.co/storage/v1/object/public/ash-books/";
+// Her private book is served by an edge function that only answers a request carrying the secret key. A device gets the key once, by
+// opening the key link (/ash/watch-read/#key=...); it is then kept in that device's localStorage and the hash is removed from the address bar.
+const PRIVATE_URL = process.env.GATSBY_PRIVATE_BOOK_URL || "https://svrkaceygixujjakhfsl.functions.supabase.co/ash-private-book";
+const KEY_NAME = "ash-hub-private-key";
+const readKey = () => { try { return window.localStorage.getItem(KEY_NAME) || ""; } catch (e) { return ""; } };
+const okText = (r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))));
+// On a machine that has the file locally (the git-ignored private folder) read that; everywhere else ask the function with the key.
+function fetchBook(book) {
+  if (!book.private) return fetch(`${BOOKS_URL}${book.id}.txt`).then(okText);
+  const remote = () => fetch(`${PRIVATE_URL}?book=${encodeURIComponent(book.id)}`, { headers: { "x-ash-key": readKey() } }).then(okText);
+  return fetch(`/ash/private/${book.id}.txt`).then((r) => (r.ok && !/html/i.test(r.headers.get("content-type") || "") ? r.text() : Promise.reject(new Error("no local file")))).catch(remote);
+}
+
 const BODY = `"Literata", Georgia, "Iowan Old Style", serif`;
 const isHeading = (p) => /^[A-Z0-9 .,'’:;—-]{3,60}$/.test(p) || (/^(CHAPTER|Chapter|BOOK|PART|STAVE) /.test(p) && p.length < 70);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -233,7 +246,7 @@ function Reader({ book, saved, setSaved, onStart, onFinish, onClose }) {
 
   useEffect(() => {
     let live = true;
-    fetch(book.private ? `/ash/private/${book.id}.txt` : `${BOOKS_URL}${book.id}.txt`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => live && setT(tokenize(t))).catch(() => live && setErr(true));
+    fetchBook(book).then((t) => live && setT(tokenize(t))).catch(() => live && setErr(true));
     return () => { live = false; };
   }, [book.id, tries]);
 
@@ -495,8 +508,8 @@ function BookSheet({ b, saved, at, onPlace, onRead, onClose }) {
   );
 }
 
-// Her private copy: the text lives in the git-ignored static/ash/private/ folder, so this book only appears on a machine that has the file.
-const PRIVATE_BOOK = { id: "great-letters", private: true, shelf: "letters", title: "A Treasury of the World's Great Letters", author: "M. Lincoln Schuster", year: 1940, mins: 640, why: "The big 1940 anthology of letters from ancient days to his own time, with Schuster's notes on who wrote them and why. Your private copy, kept on this computer only." };
+// Her private copy: it lives in the private ash-private bucket and the shelf shows it only on a device that has the key (or the git-ignored local file).
+const PRIVATE_BOOK = { id: "great-letters", private: true, shelf: "letters", title: "A Treasury of the World's Great Letters", author: "M. Lincoln Schuster", year: 1940, mins: 640, why: "The big 1940 anthology of letters from ancient days to his own time, with Schuster's notes on who wrote them and why. Her private copy: it opens only on devices that have the key." };
 const BY_ID = Object.fromEntries([...books, PRIVATE_BOOK].map((b) => [b.id, b]));
 const PERSONAL = [["reading", "Reading now"], ["next", "Up next"], ["done", "Finished"]];
 
@@ -612,7 +625,14 @@ export default function Books() {
   const [hasPrivate, setHasPrivate] = useState(false);
   useEffect(() => {
     let live = true;
-    fetch(`/ash/private/${PRIVATE_BOOK.id}.txt`, { method: "HEAD" }).then((r) => { if (live && r.ok && !/html/i.test(r.headers.get("content-type") || "")) setHasPrivate(true); }).catch(() => {});
+    // The key link stores the key on this device; otherwise the book shows only where the private file exists locally.
+    const m = /(?:^|[#&])key=([^&]+)/.exec(window.location.hash || "");
+    if (m) {
+      try { window.localStorage.setItem(KEY_NAME, decodeURIComponent(m[1])); } catch (e) { /* ignore */ }
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    if (readKey()) setHasPrivate(true);
+    else fetch(`/ash/private/${PRIVATE_BOOK.id}.txt`, { method: "HEAD" }).then((r) => { if (live && r.ok && !/html/i.test(r.headers.get("content-type") || "")) setHasPrivate(true); }).catch(() => {});
     return () => { live = false; };
   }, []);
   const [avail, setAvail] = useState(1000); // measured after mount; reading the window here would make the server and browser markup differ
