@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -168,8 +168,16 @@ const themes = {
 
 const Shell = styled(motion.div)`
   background: radial-gradient(ellipse at 50% 40%, ${(p) => p.$t.desk}, #000 140%); bottom: 0; display: flex; flex-direction: column; left: 0; padding-bottom: env(safe-area-inset-bottom); position: fixed; right: 0; top: 0; z-index: 80;
+  .rd-bar, .rd-desk, .rd-foot { position: relative; z-index: 1; }
+  .rd-leaf { position: relative; }
+  .rd-ribbon { background: #c8323c; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); height: 46px; position: absolute; right: 18px; top: -2px; width: 16px; z-index: 3; }
+  .rd-marks { background: rgba(14, 12, 24, 0.94); border: 1px solid rgba(232, 194, 107, 0.4); border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); max-height: 50vh; max-width: min(420px, 92vw); overflow-y: auto; padding: 6px; position: absolute; right: clamp(10px, 3vw, 24px); top: 58px; z-index: 5; }
+  .rd-mk { align-items: center; display: flex; gap: 4px; }
+  .rd-mk button { background: none; border: 0; border-radius: 10px; color: #f0e6cc; cursor: pointer; font: inherit; font-size: 0.84rem; line-height: 1.35; min-height: 44px; padding: 6px 10px; text-align: left; }
+  .rd-mk button:first-child { flex: 1; } .rd-mk button:hover { background: rgba(255, 255, 255, 0.08); }
   .rd-bar { align-items: center; display: flex; gap: 0.5rem; padding: 0.6rem clamp(10px, 3vw, 24px); }
   .rd-ttl { color: #f0e6cc; flex: 1; font-family: ${display}; font-size: 1rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rd-bar button[aria-pressed="true"] { background: #c8323c; border-color: #c8323c; }
   .rd-bar button { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(240, 230, 204, 0.35); border-radius: 999px; color: #f0e6cc; cursor: pointer; font: inherit; font-size: 0.9rem; min-height: 44px; min-width: 44px; padding: 0 0.7rem; }
   .rd-desk { align-items: center; display: flex; flex: 1; justify-content: center; min-height: 0; padding: 0 clamp(6px, 2.5vw, 28px); position: relative; }
   .rd-stage { filter: drop-shadow(0 26px 50px rgba(0, 0, 0, 0.6)); position: relative; }
@@ -204,23 +212,93 @@ const Shell = styled(motion.div)`
   .rd-nav button:disabled { opacity: 0.3; }
 `;
 
-const Sheet = React.forwardRef(function Sheet({ html, n, side, padX, padT, textH, hard, children }, ref) {
+// Scenery behind the reader: every book gets a scene that suits its story, and it answers each page turn
+// (a flash of lightning, a gust of petals, a flutter of bats...). Pure CSS and the Web Animations API, so nothing is downloaded.
+const fall = keyframes`0% { opacity: 0; transform: translate3d(0, -12vh, 0) rotate(0deg); } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--sx), 112vh, 0) rotate(300deg); }`;
+const rainfall = keyframes`0% { opacity: 0; transform: translate3d(0, -12vh, 0) skewX(-12deg); } 10% { opacity: 1; } 100% { opacity: 0.2; transform: translate3d(-40px, 112vh, 0) skewX(-12deg); }`;
+const rise = keyframes`0% { opacity: 0; transform: translate3d(0, 108vh, 0); } 15% { opacity: 0.9; } 100% { opacity: 0; transform: translate3d(var(--sx), -12vh, 0); }`;
+const drift = keyframes`0% { opacity: 0; transform: translate3d(-12vw, 0, 0); } 10% { opacity: 0.9; } 50% { transform: translate3d(50vw, -9vh, 0); } 90% { opacity: 0.9; } 100% { opacity: 0; transform: translate3d(112vw, 6vh, 0); }`;
+const fogmove = keyframes`0% { transform: translate3d(-14%, 0, 0); } 50% { transform: translate3d(14%, -4%, 0); } 100% { transform: translate3d(-14%, 0, 0); }`;
+const twinkle = keyframes`0%, 100% { opacity: 0.15; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); }`;
+const SCENES = {
+  storm: { c: ["#070c16", "#1c2b3d"], glyph: "│", motion: "rain", n: 46, color: "rgba(170, 200, 235, 0.55)", size: [14, 26], burst: "⚡" },
+  bats: { c: ["#120208", "#3d0a16"], glyph: "🦇", motion: "drift", n: 8, color: "#fff", size: [18, 30], burst: "🦇" },
+  petals: { c: ["#241018", "#58263a"], glyph: "✿", motion: "fall", n: 22, color: "#f6b5c4", size: [12, 24], burst: "✿" },
+  snow: { c: ["#0a1626", "#2a4566"], glyph: "❄", motion: "fall", n: 30, color: "#e8f2ff", size: [10, 20], burst: "❄" },
+  sea: { c: ["#03111f", "#0b3d5e"], glyph: "○", motion: "rise", n: 26, color: "rgba(190, 230, 255, 0.6)", size: [8, 22], burst: "○" },
+  leaves: { c: ["#09190f", "#215030"], glyph: "🍃", motion: "fall", n: 16, color: "#fff", size: [14, 24], burst: "🍃" },
+  fog: { c: ["#0f1013", "#2d3036"], glyph: "●", motion: "fog", n: 7, color: "rgba(220, 225, 235, 0.09)", size: [180, 320], burst: "✦" },
+  stars: { c: ["#04051a", "#1b1b52"], glyph: "✦", motion: "twinkle", n: 34, color: "#fff4c8", size: [6, 16], burst: "✦" },
+  gold: { c: ["#090909", "#2e2610"], glyph: "✦", motion: "twinkle", n: 28, color: "#e6c35a", size: [8, 18], burst: "✦" },
+  cards: { c: ["#1b0a2b", "#4a1262"], glyph: "♠", motion: "fall", n: 14, color: "#f0d0ff", size: [16, 28], burst: "♥" },
+  letters: { c: ["#18110b", "#3a2a1b"], glyph: "✉︎", motion: "fall", n: 14, color: "#f0e0c0", size: [14, 24], burst: "♥" },
+  glyph: { c: ["#140f0c", "#2b1f18"], glyph: "✦", motion: "fall", n: 12, color: "#e8c26b", size: [10, 18], burst: "✦" }
+};
+const SCENE_OF = { "84": "storm", "768": "storm", "2852": "storm", "345": "bats", "10007": "bats", "43": "fog", "174": "fog", "175": "fog", "1661": "fog", "244": "fog", "1260": "fog", "121": "fog", "1952": "glyph", "696": "bats", "209": "fog", "2147": "bats",
+  "1342": "petals", "158": "petals", "161": "petals", "105": "petals", "514": "petals", "60433": "petals", "16182": "petals", "73891": "petals", "35977": "petals", "42078": "petals", "9863": "leaves", "3193": "sea",
+  "1399": "snow", "215": "snow", "2701": "sea", "1184": "sea", "120": "sea", "164": "sea", "103": "stars", "205": "leaves", "113": "leaves", "45": "leaves", "11": "cards", "12": "cards", "35": "stars", "36": "stars", "64317": "gold", "135": "fog", "2600": "snow", "2554": "fog", "98": "fog", "1400": "fog", "219": "sea", "160": "petals", "844": "gold", "2591": "leaves", "2680": "stars", "5200": "fog", "33": "fog" };
+const SceneBox = styled.div`
+  inset: 0; overflow: hidden; pointer-events: none; position: absolute; transition: background 1.2s; z-index: 0;
+  i { animation-iteration-count: infinite; animation-timing-function: linear; font-style: normal; line-height: 1; position: absolute; top: 0; will-change: transform, opacity; }
+  .rain { animation-name: ${rainfall}; } .fall { animation-name: ${fall}; } .rise { animation-name: ${rise}; } .drift { animation-name: ${drift}; }
+  .fog { animation-name: ${fogmove}; animation-timing-function: ease-in-out; border-radius: 50%; filter: blur(46px); } .twinkle { animation-name: ${twinkle}; animation-timing-function: ease-in-out; }
+  .flash { background: #cfe2ff; inset: 0; opacity: 0; position: absolute; }
+  @media (prefers-reduced-motion: reduce) { i { animation: none; opacity: 0.35; } }
+`;
+function Scene({ kind, progress, flipKey }) {
+  const sc = SCENES[kind] || SCENES.glyph;
+  const box = useRef(null);
+  const bits = useMemo(() => Array.from({ length: sc.n }, (_, k) => {
+    const r = (a) => { const x = Math.sin((k + 1) * a) * 10000; return x - Math.floor(x); };
+    return { left: r(12.9898) * 100, delay: -r(78.233) * 18, dur: 9 + r(37.719) * 12, size: sc.size[0] + r(4.1414) * (sc.size[1] - sc.size[0]), sx: `${(r(9.13) - 0.5) * 160}px`, top: r(5.5) * 100 };
+  }), [kind]); // eslint-disable-line
+  // a burst on every page turn
+  useEffect(() => {
+    const el = box.current;
+    if (!flipKey || !el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (kind === "storm") { const f = el.querySelector(".flash"); if (f) f.animate([{ opacity: 0 }, { opacity: 0.38 }, { opacity: 0.08 }, { opacity: 0.26 }, { opacity: 0 }], { duration: 650 }); }
+    const made = [];
+    for (let k = 0; k < 12; k += 1) {
+      const b = document.createElement("span");
+      b.textContent = sc.burst; b.setAttribute("aria-hidden", "true");
+      const side = k % 2 ? 1 : -1;
+      b.style.cssText = `position:absolute;top:${30 + Math.random() * 40}%;left:${50 + side * (14 + Math.random() * 6)}%;font-size:${16 + Math.random() * 16}px;color:${sc.color};opacity:0`;
+      el.appendChild(b); made.push(b);
+      b.animate([{ opacity: 0, transform: "translate(0,0) scale(0.6) rotate(0deg)" }, { opacity: 0.95, offset: 0.2 }, { opacity: 0, transform: `translate(${side * (90 + Math.random() * 260)}px, ${(Math.random() - 0.7) * 320}px) scale(1.2) rotate(${(Math.random() - 0.5) * 240}deg)` }], { duration: 1100 + Math.random() * 500, easing: "ease-out" }).onfinish = () => b.remove();
+    }
+    return () => made.forEach((b) => b.remove());
+  }, [flipKey]); // eslint-disable-line
+  return (
+    <SceneBox ref={box} aria-hidden="true" style={{ background: `linear-gradient(${150 + progress * 60}deg, ${sc.c[0]}, ${sc.c[1]})` }}>
+      {bits.map((b, k) => (
+        <i key={k} className={sc.motion} style={{ left: `${b.left}%`, top: sc.motion === "fog" || sc.motion === "twinkle" ? `${b.top}%` : 0, fontSize: b.size, color: sc.color, animationDelay: `${b.delay}s`, animationDuration: `${sc.motion === "fog" ? 26 + b.dur : sc.motion === "twinkle" ? 3 + b.dur / 3 : sc.motion === "rain" ? 1.1 + b.dur / 14 : b.dur}s`, "--sx": b.sx, ...(sc.motion === "fog" ? { width: b.size, height: b.size * 0.6, background: sc.color, left: `${b.left - 15}%` } : {}) }}>{sc.motion === "fog" ? "" : sc.glyph}</i>
+      ))}
+      <div className="flash" />
+    </SceneBox>
+  );
+}
+
+const Sheet = React.forwardRef(function Sheet({ html, n, side, padX, padT, textH, hard, marked, children }, ref) {
   return (
     <div ref={ref} className="rd-sheet" data-density={hard ? "hard" : "soft"}>
       {children || (
         <div className={`rd-leaf ${side}`} style={{ padding: `${padT}px ${padX}px 0` }}>
           <div className="rd-text" lang="en" style={{ height: textH }} dangerouslySetInnerHTML={{ __html: html }} />
           <div className="rd-folio">{n}</div>
+          {marked && <i className="rd-ribbon" aria-hidden="true" />}
         </div>
       )}
     </div>
   );
 });
 
-function Reader({ book, saved, setSaved, onStart, onFinish, onClose }) {
+function Reader({ book, saved, setSaved, marks, setMarks, onStart, onFinish, onClose }) {
   const [T, setT] = useState(null);
   const [err, setErr] = useState(false);
   const [tries, setTries] = useState(0);
+  const [flips, setFlips] = useState(0);
+  const [showMarks, setShowMarks] = useState(false);
   const [theme, setTheme] = useLocal("ash-hub-reader-theme2", "paper");
   const [size, setSize] = useLocal("ash-hub-reader-size3", typeof window !== "undefined" && window.innerWidth < 600 ? 18 : 19);
   const [desk, setDesk] = useState(null);
@@ -283,6 +361,7 @@ function Reader({ book, saved, setSaved, onStart, onFinish, onClose }) {
   const lib = () => (bookRef.current && bookRef.current.pageFlip ? bookRef.current.pageFlip() : null);
   const onFlip = useCallback((e) => {
     setCur(e.data);
+    setFlips((n) => n + 1);
     if (pages && e.data >= 1 && e.data <= pages.length) {
       tok.current = pages[e.data - 1].a;
       setSaved((s) => ({ ...s, [book.id]: { t: tok.current, pct: Math.round((tok.current / T.w.length) * 100) } }));
@@ -299,6 +378,16 @@ function Reader({ book, saved, setSaved, onStart, onFinish, onClose }) {
 
   const t = themes[theme] || themes.paper;
   const ready = pages && pages.length;
+  const pageIdxOf = (tk) => { let lo = 0; if (pages) for (let k = 0; k < pages.length; k += 1) if (pages[k].a <= tk) lo = k; return lo; };
+  const curPage = ready && cur >= 1 && cur <= pages.length ? pages[cur - 1] : null;
+  const hereMark = curPage ? marks.find((m) => m.t >= curPage.a && m.t < curPage.b) : null;
+  const toggleMark = () => {
+    if (!curPage) return;
+    if (hereMark) setMarks((l) => l.filter((m) => m.t !== hereMark.t));
+    else setMarks((l) => [...l, { t: curPage.a, pct: Math.round((curPage.a / T.w.length) * 100), text: `${T.w.slice(curPage.a, curPage.a + 9).join(" ")}…` }]);
+  };
+  const goMark = (m) => { jump(pageIdxOf(m.t) + 1); setShowMarks(false); };
+  const sceneKind = SCENE_OF[book.id] || (book.shelf === "letters" ? "letters" : "glyph");
   // Only the pages near the open one carry text, so a 900-page book stays light; the rest are blank until she turns near them.
   const near = (idx) => Math.abs(idx - cur) <= 6;
   const leaves = ready ? [
@@ -306,7 +395,7 @@ function Reader({ book, saved, setSaved, onStart, onFinish, onClose }) {
       <div className="rd-cover"><div className="t">{book.title}</div><div className="a">{book.author}</div><div className="o">✦</div></div>
     </Sheet>,
     ...pages.map((p, k) => (
-      <Sheet key={k} n={k + 1} side={(k + 1) % 2 === 1 ? "l" : "r"} padX={padX} padT={padT} textH={textH} html={near(k + 1) ? pageHtml(T, p.a, p.b) : ""} />
+      <Sheet key={k} marked={marks.some((m) => m.t >= p.a && m.t < p.b)} n={k + 1} side={(k + 1) % 2 === 1 ? "l" : "r"} padX={padX} padT={padT} textH={textH} html={near(k + 1) ? pageHtml(T, p.a, p.b) : ""} />
     )),
     ...((pages.length + 2) % 2 === 1 ? [<Sheet key="blank"><div className="rd-end">·</div></Sheet>] : []),
     <Sheet key="back" hard>
@@ -316,13 +405,26 @@ function Reader({ book, saved, setSaved, onStart, onFinish, onClose }) {
   const info = !ready ? "" : cur === 0 ? "Tap or drag the page to turn it" : cur > pages.length ? "The end" : `Page ${cur} of ${pages.length} · ${Math.round((pages[cur - 1].a / T.w.length) * 100)}%`;
   return createPortal(
     <Shell $t={t} $size={size} $justify={pw >= 480} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} role="dialog" aria-label={`Reading ${book.title}`}>
+      <Scene kind={sceneKind} progress={ready ? Math.min(1, cur / Math.max(1, pages.length)) : 0} flipKey={flips} />
       <div className="rd-bar">
         <span className="rd-ttl">{book.title}</span>
         <button type="button" aria-label="Smaller text" onClick={() => setSize((s) => Math.max(14, s - 1))}>A−</button>
         <button type="button" aria-label="Larger text" onClick={() => setSize((s) => Math.min(30, s + 1))}>A+</button>
         <button type="button" aria-label="Switch page colour" onClick={() => setTheme((x) => (x === "paper" ? "night" : "paper"))}>{theme === "paper" ? "☾" : "☀"}</button>
+        <button type="button" aria-label={hereMark ? "Remove the bookmark on this page" : "Bookmark this page"} aria-pressed={!!hereMark} disabled={!curPage} onClick={toggleMark}>🔖</button>
+        <button type="button" aria-label="Show my bookmarks" aria-expanded={showMarks} disabled={!marks.length} onClick={() => setShowMarks((v) => !v)}>{marks.length}</button>
         <button type="button" onClick={onClose}>Close</button>
       </div>
+      {showMarks && (
+        <div className="rd-marks" role="list">
+          {[...marks].sort((a, b) => a.t - b.t).map((m) => (
+            <div className="rd-mk" role="listitem" key={m.t}>
+              <button type="button" onClick={() => goMark(m)}>Page {pageIdxOf(m.t) + 1} · {m.pct}% — {m.text}</button>
+              <button type="button" aria-label="Remove this bookmark" onClick={() => setMarks((l) => l.filter((x) => x.t !== m.t))}>×</button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="rd-desk" ref={deskRef}>
         {pw > 0 && <div className="rd-measure rd-text" ref={measureRef} style={{ height: textH, width: textW }} aria-hidden="true" />}
         {err && <p className="rd-load">The book didn't load. Check your connection, then <button type="button" className="rd-retry" onClick={() => { setErr(false); setTries((n) => n + 1); }}>try again</button>.</p>}
@@ -622,6 +724,7 @@ export default function Books() {
   const [pick, setPick] = useState(null);
   const [active, setActive] = useState(null);
   const [saved, setSaved] = useLocal("ash-hub-reader-v3", {});
+  const [allMarks, setAllMarks] = useLocal("ash-hub-bookmarks-v1", {});
   const [shelves, setShelves] = useLocal("ash-hub-shelves-v1", { reading: [], next: [], done: [] });
   const [hasPrivate, setHasPrivate] = useState(false);
   useEffect(() => {
@@ -758,7 +861,7 @@ export default function Books() {
         {active && BY_ID[active.id] ? <SpineBtn b={BY_ID[active.id]} k={active.k} started={started(active.id)} lifted /> : null}
       </DragOverlay>
       <AnimatePresence>{pick && <BookSheet key={pick.id} b={pick} saved={saved} at={where(pick.id)} onPlace={(to) => place(pick.id, to)} onClose={closePick} onRead={(b) => { setPick(null); setOpen(b); }} />}</AnimatePresence>
-      <AnimatePresence>{open && <Reader key={open.id} book={open} saved={saved} setSaved={setSaved} onStart={onStart} onFinish={onFinish} onClose={close} />}</AnimatePresence>
+      <AnimatePresence>{open && <Reader key={open.id} book={open} saved={saved} setSaved={setSaved} marks={allMarks[open.id] || []} setMarks={(fn) => setAllMarks((m) => ({ ...m, [open.id]: fn(m[open.id] || []) }))} onStart={onStart} onFinish={onFinish} onClose={close} />}</AnimatePresence>
     </DndContext>
   );
 }
