@@ -6,5 +6,8 @@ verify_jwt = false
 [functions.ash-private-book]
 verify_jwt = false   # checks its own secret key (x-ash-key); the book is private
 
+[functions.ash-notes]
+verify_jwt = false   # public on purpose, same trust level as the rest of /ash/ (unlisted, noindex)
+
 [functions.mcp]
 verify_jwt = false   # public on purpose: read-only site content, protected by the limiter
