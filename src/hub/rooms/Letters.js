@@ -50,19 +50,23 @@ const Envelope = styled.article`
       radial-gradient(ellipse 78% 72% at 50% 48%, transparent 60%, rgba(92, 56, 18, 0.5) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
     box-shadow: inset 0 0 2px rgba(255, 250, 235, 0.5);
-    /* a genuinely burnt/torn edge: a raster frame (true alpha holes, soot staining baked in),
-       applied as a border-image so it tiles per-edge instead of stretching to the box's aspect
-       (which is what warped it into a blob when a single stretched mask was used instead). */
-    border-image-source: url(/ash/paper-frame.png);
-    border-image-slice: 95;
-    border-image-width: clamp(22px, 6vw, 34px);
-    border-image-repeat: stretch round;
-    border-style: solid;
-    border-width: clamp(22px, 6vw, 34px);
+    /* One continuous sheet, like a parchment scroll: straight sides, and only the top and
+       bottom edges torn/irregular. Each edge mask is a fixed-height strip (not stretched to
+       the letter's full, wildly-variable height), so it never warps on long letters, and the
+       middle layer keeps the rest of the sheet fully opaque so it reads as one piece of paper
+       instead of a separate frame sitting on top of a flat center. */
+    -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), linear-gradient(#fff, #fff);
+    mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), linear-gradient(#fff, #fff);
+    -webkit-mask-position: top, bottom, center;
+    mask-position: top, bottom, center;
+    -webkit-mask-size: 100% 28px, 100% 28px, 100% 100%;
+    mask-size: 100% 28px, 100% 28px, 100% 100%;
+    -webkit-mask-repeat: no-repeat, no-repeat, no-repeat;
+    mask-repeat: no-repeat, no-repeat, no-repeat;
     color: #2b2010;
     isolation: isolate;
     margin: 0 1rem 1rem;
-    padding: clamp(0.5rem, 2vw, 1rem) clamp(0.7rem, 2.2vw, 1.2rem);
+    padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.6rem, 4.5vw, 2.4rem);
     position: relative;
   }
   .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; }
