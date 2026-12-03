@@ -73,7 +73,7 @@ const Envelope = styled.article`
        instead of disappearing into it */
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 9px rgba(255, 190, 110, 0.3));
     isolation: isolate;
-    margin: 0 1rem 1rem;
+    margin: 0.9rem 1rem 1rem;
     padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.8rem, 5vw, 2.6rem);
     position: relative;
   }
