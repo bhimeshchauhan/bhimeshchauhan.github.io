@@ -46,28 +46,43 @@ const Envelope = styled.article`
       radial-gradient(circle at 48% 70%, rgba(120, 80, 35, 0.18), transparent 2.5%),
       radial-gradient(circle at 42% 32%, rgba(120, 80, 35, 0.2), transparent 2.5%),
       radial-gradient(circle at 80% 28%, rgba(120, 80, 35, 0.22), transparent 3%),
-      /* a burnt, weathered vignette around the perimeter, like it's been handled for years */
-      radial-gradient(ellipse 78% 72% at 50% 48%, transparent 60%, rgba(92, 56, 18, 0.5) 100%),
+      /* heavy charring at the corners, like a page that's been near fire, fading in toward the center */
+      radial-gradient(circle at 0% 0%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
+      radial-gradient(circle at 100% 0%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
+      radial-gradient(circle at 0% 100%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
+      radial-gradient(circle at 100% 100%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
+      /* a darker scorched band hugging all four edges */
+      radial-gradient(ellipse 70% 60% at 50% 50%, transparent 55%, rgba(60, 35, 12, 0.35) 85%, rgba(30, 17, 6, 0.6) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
     box-shadow: inset 0 0 2px rgba(255, 250, 235, 0.5);
-    /* One continuous sheet, like a parchment scroll: straight sides, and only the top and
-       bottom edges torn/irregular. Each edge mask is a fixed-height strip (not stretched to
-       the letter's full, wildly-variable height), so it never warps on long letters, and the
-       middle layer keeps the rest of the sheet fully opaque so it reads as one piece of paper
-       instead of a separate frame sitting on top of a flat center. */
-    -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), linear-gradient(#fff, #fff);
-    mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), linear-gradient(#fff, #fff);
-    -webkit-mask-position: top, bottom, center;
-    mask-position: top, bottom, center;
-    -webkit-mask-size: 100% 28px, 100% 28px, 100% 100%;
-    mask-size: 100% 28px, 100% 28px, 100% 100%;
-    -webkit-mask-repeat: no-repeat, no-repeat, no-repeat;
-    mask-repeat: no-repeat, no-repeat, no-repeat;
+    /* An irregular, charred edge on all four sides: top/bottom are fixed-height strips, left/right
+       are a seamlessly-repeating vertical strip (mask-repeat: repeat-y), so none of them stretch or
+       warp on a long letter the way one single mask image would. The middle layer keeps the body
+       of the sheet fully opaque, so it still reads as one continuous piece of paper. */
+    -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
+    mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
+    -webkit-mask-position: top, bottom, left, right, center;
+    mask-position: top, bottom, left, right, center;
+    -webkit-mask-size: 100% 28px, 100% 28px, 22px 140px, 22px 140px, 100% 100%;
+    mask-size: 100% 28px, 100% 28px, 22px 140px, 22px 140px, 100% 100%;
+    -webkit-mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
+    mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     color: #2b2010;
     isolation: isolate;
     margin: 0 1rem 1rem;
-    padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.6rem, 4.5vw, 2.4rem);
+    padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.8rem, 5vw, 2.6rem);
     position: relative;
+  }
+  /* fine paper grain — this is what makes it read as a textured surface rather than a flat color */
+  .paper::before {
+    background-image: url(/ash/paper-grain.png);
+    background-repeat: repeat;
+    content: "";
+    inset: 0;
+    mix-blend-mode: multiply;
+    opacity: 0.75;
+    pointer-events: none;
+    position: absolute;
   }
   .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; }
   .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
