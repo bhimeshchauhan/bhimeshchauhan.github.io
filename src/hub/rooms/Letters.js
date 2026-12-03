@@ -10,6 +10,19 @@ import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display, ink, in
 // saves shows up here again whenever either of you opens this page, on any device, without anyone having to redeploy.
 export const NOTES_URL = process.env.GATSBY_NOTES_URL || "https://svrkaceygixujjakhfsl.functions.supabase.co/ash-notes";
 
+// A smooth-but-irregular torn/burnt paper edge, hand-drawn as bezier curves (not a repeating zigzag) in
+// objectBoundingBox units (0–1) so it scales correctly to any card's actual width and height.
+const TORN_EDGE_PATH = "M0.015,0.025 C0.08,0.005 0.14,0.03 0.22,0.008 C0.3,0.02 0.37,0.002 0.46,0.018 " +
+  "C0.55,0.03 0.62,0.004 0.7,0.02 C0.78,0.03 0.86,0.006 0.985,0.018 " +
+  "C0.995,0.05 0.978,0.09 0.99,0.14 C1.0,0.2 0.975,0.26 0.992,0.33 " +
+  "C1.0,0.4 0.978,0.46 0.99,0.53 C1.0,0.6 0.976,0.66 0.99,0.72 " +
+  "C1.0,0.78 0.975,0.84 0.988,0.9 C0.995,0.94 0.97,0.965 0.985,0.985 " +
+  "C0.9,0.998 0.82,0.975 0.74,0.995 C0.66,1.0 0.58,0.978 0.5,0.996 " +
+  "C0.42,1.0 0.34,0.975 0.26,0.993 C0.18,1.0 0.1,0.978 0.02,0.99 " +
+  "C0.005,0.95 0.03,0.9 0.012,0.84 C0.0,0.78 0.028,0.72 0.01,0.66 " +
+  "C-0.002,0.6 0.026,0.54 0.008,0.48 C-0.004,0.42 0.024,0.36 0.006,0.3 " +
+  "C-0.003,0.24 0.022,0.18 0.009,0.12 C-0.002,0.08 0.02,0.05 0.015,0.025 Z";
+
 const Envelope = styled.article`
   ${glass}
   margin-bottom: 1rem;
@@ -49,27 +62,12 @@ const Envelope = styled.article`
       radial-gradient(ellipse 78% 72% at 50% 48%, transparent 60%, rgba(92, 56, 18, 0.5) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
     box-shadow: inset 0 0 2px rgba(255, 250, 235, 0.5);
-    clip-path: polygon(
-      0.8% 0.9%, 4% 0.3%, 7% 1.1%, 11% 0.2%, 15% 0.8%, 19% 0.1%, 24% 0.6%, 29% 0%, 34% 0.7%, 40% 0.2%, 46% 0.9%, 52% 0.1%,
-      58% 0.6%, 64% 0%, 70% 0.8%, 76% 0.2%, 82% 1%, 88% 0.3%, 93% 0.9%, 97% 0.2%, 99.4% 1.1%,
-      100% 5%, 99.3% 11%, 100% 17%, 99.5% 23%, 100% 29%, 99.2% 35%, 100% 41%, 99.4% 47%, 100% 53%, 99.1% 59%, 100% 65%,
-      99.3% 71%, 100% 77%, 99.2% 83%, 100% 89%, 99.4% 95%, 99.1% 99.2%,
-      95% 99.8%, 91% 99.1%, 86% 99.7%, 81% 99.2%, 76% 99.8%, 70% 99.1%, 64% 99.7%, 58% 99.3%, 52% 99.8%, 46% 99.1%, 40% 99.7%,
-      34% 99.2%, 29% 99.8%, 24% 99.3%, 19% 99.7%, 15% 99.1%, 11% 99.8%, 7% 99.2%, 4% 99.7%, 0.8% 99%,
-      0% 95%, 0.7% 89%, 0% 83%, 0.5% 77%, 0% 71%, 0.8% 65%, 0% 59%, 0.6% 53%, 0% 47%, 0.5% 41%, 0% 35%,
-      0.9% 29%, 0% 23%, 0.6% 17%, 0% 11%, 0.7% 5%
-    );
-    border-radius: 2px;
+    clip-path: url(#letterTornEdge);
     color: #2b2010;
     isolation: isolate;
     margin: 0 1rem 1rem;
     padding: clamp(1.6rem, 4.5vw, 2.6rem) clamp(1.6rem, 4.5vw, 2.6rem);
     position: relative;
-  }
-  /* a crease, as if the letter was once folded and kept in a pocket */
-  .paper::before {
-    background: linear-gradient(90deg, transparent, rgba(110, 75, 30, 0.14) 48%, rgba(255, 250, 235, 0.3) 50%, rgba(110, 75, 30, 0.14) 52%, transparent);
-    content: ""; inset: 0; pointer-events: none; position: absolute;
   }
   .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; }
   .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
@@ -82,7 +80,9 @@ const nice = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-CA", { 
 const toBody = (text) => text.trim().split(/\n{2,}/);
 
 export default function Letters({ focusId } = {}) {
-  const [open, setOpen] = useState(focusId || (letters[0] ? letters[0].id : null));
+  const [open, setOpen] = useState(() => new Set([focusId || (letters[0] ? letters[0].id : null)].filter(Boolean)));
+  const openOne = (id) => setOpen((s) => new Set(s).add(id));
+  const toggleOpen = (id) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [mine, setMine] = useLocal("ash-hub-my-letters-v1", []); // her drafts, this device only, until she saves one
   const [remote, setRemote] = useState([]); // the notes she has saved, fetched fresh every time this page loads
   const [editing, setEditing] = useState(null);
@@ -97,6 +97,7 @@ export default function Letters({ focusId } = {}) {
 
   useEffect(() => {
     if (!focusId) return;
+    openOne(focusId);
     const el = document.getElementById(`letter-card-${focusId}`);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [focusId]);
@@ -112,7 +113,7 @@ export default function Letters({ focusId } = {}) {
     if (!b.trim()) return;
     const id = editing || uid();
     setMine((l) => [{ id, date: today(), title: t.trim() || "A note from me", body: toBody(b), mine: true }, ...l.filter((x) => x.id !== id)]);
-    setOpen(id); resetForm();
+    openOne(id); resetForm();
   };
   const save = async () => {
     if (!b.trim()) return;
@@ -122,7 +123,7 @@ export default function Letters({ focusId } = {}) {
     if (!res || !res.ok) return; // offline or the function is down: nothing saved, nothing lost — she can try again
     setRemote((r) => [{ ...entry, updated_at: new Date().toISOString() }, ...r.filter((x) => x.id !== id)]);
     setMine((l) => l.filter((x) => x.id !== id)); // it now lives as a saved note, not a draft
-    setOpen(id); resetForm();
+    openOne(id); resetForm();
   };
   const editThis = (l) => { setT(l.title); setB(l.body.join("\n\n")); setEditing(l.id); setComposeOpen(true); };
   const removeDraft = (id) => setMine((m) => m.filter((x) => x.id !== id));
@@ -133,6 +134,13 @@ export default function Letters({ focusId } = {}) {
 
   return (
     <>
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <defs>
+          <clipPath id="letterTornEdge" clipPathUnits="objectBoundingBox">
+            <path d={TORN_EDGE_PATH} />
+          </clipPath>
+        </defs>
+      </svg>
       <Section >
           <Reveal>
             <Eyebrow>Letters</Eyebrow>
@@ -140,11 +148,11 @@ export default function Letters({ focusId } = {}) {
             <Lede>Open one whenever you like: on a good day, on a hard one, or on the train. <Hand>There will be more.</Hand></Lede>
           </Reveal>
           {all.map((l) => {
-            const isOpen = open === l.id;
+            const isOpen = open.has(l.id);
             return (
               <Reveal key={l.id}>
                 <Envelope id={`letter-card-${l.id}`} data-open={isOpen}>
-                  <button type="button" className="head" aria-expanded={isOpen} aria-controls={`letter-${l.id}`} onClick={() => setOpen(isOpen ? null : l.id)}>
+                  <button type="button" className="head" aria-expanded={isOpen} aria-controls={`letter-${l.id}`} onClick={() => toggleOpen(l.id)}>
                     <span><span className="date">{nice(l.date)}{l.mine && !l.posted ? <em>(draft)</em> : null}</span><span className="title">{l.title}</span></span>
                     <span className="seal" aria-hidden="true">♡</span>
                   </button>
