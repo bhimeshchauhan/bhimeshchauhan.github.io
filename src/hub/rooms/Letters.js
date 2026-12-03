@@ -60,10 +60,10 @@ const Envelope = styled.article`
        corners — two independently-torn edges unioned together were making a blocky notch there. */
     -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
     mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
-    -webkit-mask-position: 34px top, 34px bottom, left, right, center;
-    mask-position: 34px top, 34px bottom, left, right, center;
-    -webkit-mask-size: calc(100% - 68px) 44px, calc(100% - 68px) 44px, 34px 140px, 34px 140px, calc(100% - 68px) calc(100% - 88px);
-    mask-size: calc(100% - 68px) 44px, calc(100% - 68px) 44px, 34px 140px, 34px 140px, calc(100% - 68px) calc(100% - 88px);
+    -webkit-mask-position: 50px top, 50px bottom, left, right, center;
+    mask-position: 50px top, 50px bottom, left, right, center;
+    -webkit-mask-size: calc(100% - 100px) 44px, calc(100% - 100px) 44px, 50px 140px, 50px 140px, calc(100% - 100px) calc(100% - 88px);
+    mask-size: calc(100% - 100px) 44px, calc(100% - 100px) 44px, 50px 140px, 50px 140px, calc(100% - 100px) calc(100% - 88px);
     -webkit-mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 9px rgba(255, 190, 110, 0.3));
@@ -85,8 +85,8 @@ const Envelope = styled.article`
   }
   .paper::after {
     background-image: url(/ash/paper-edge-top-rim.png), url(/ash/paper-edge-bottom-rim.png), url(/ash/paper-edge-left-rim.png), url(/ash/paper-edge-right-rim.png);
-    background-position: 34px top, 34px bottom, left, right;
-    background-size: calc(100% - 68px) 44px, calc(100% - 68px) 44px, 34px 140px, 34px 140px;
+    background-position: 50px top, 50px bottom, left, right;
+    background-size: calc(100% - 100px) 44px, calc(100% - 100px) 44px, 50px 140px, 50px 140px;
     background-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
     content: "";
     inset: 0;
