@@ -28,17 +28,22 @@ const Envelope = styled.article`
   &[data-open="true"] .seal::after { opacity: 1; }
   .paper {
     background:
-      radial-gradient(ellipse at 15% 8%, rgba(120, 90, 50, 0.12), transparent 55%),
-      radial-gradient(ellipse at 85% 92%, rgba(120, 90, 50, 0.1), transparent 55%),
-      linear-gradient(180deg, rgba(246, 237, 212, 0.97), rgba(230, 216, 180, 0.97));
-    box-shadow: inset 0 0 60px rgba(90, 60, 20, 0.12);
-    color: #3a2f1e;
+      repeating-linear-gradient(97deg, rgba(80, 52, 18, 0.06) 0, rgba(80, 52, 18, 0.06) 1px, transparent 1px, transparent 6px),
+      repeating-linear-gradient(7deg, rgba(80, 52, 18, 0.05) 0, rgba(80, 52, 18, 0.05) 1px, transparent 1px, transparent 8px),
+      radial-gradient(circle at 8% 15%, rgba(70, 45, 15, 0.18), transparent 22%),
+      radial-gradient(circle at 92% 8%, rgba(70, 45, 15, 0.14), transparent 26%),
+      radial-gradient(circle at 75% 85%, rgba(70, 45, 15, 0.16), transparent 32%),
+      radial-gradient(circle at 20% 92%, rgba(70, 45, 15, 0.12), transparent 28%),
+      linear-gradient(160deg, #e6cc96 0%, #d6b374 32%, #e9d29f 55%, #c9a05f 80%, #ddbf8c 100%);
+    box-shadow: inset 0 0 80px rgba(70, 45, 15, 0.3), inset 0 0 2px rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(90, 60, 20, 0.3);
+    color: #2f2411;
     margin: 0 1rem 1rem;
     padding: clamp(1.4rem, 4vw, 2.4rem) clamp(1.3rem, 4vw, 2.2rem);
-    border-radius: 6px;
+    border-radius: 3px;
     position: relative;
   }
-  .paper p { font-family: ${ink}; font-size: clamp(1.7rem, 4.2vw, 2.15rem); font-weight: 400; line-height: 1.35; color: #3c2f1a; margin: 0 0 0.3em; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); white-space: pre-line; }
+  .paper p { font-family: ${ink}; font-size: clamp(1.7rem, 4.2vw, 2.15rem); font-weight: 400; line-height: 1.35; color: #2f2411; margin: 0 0 0.3em; text-shadow: 0 1px 0 rgba(255, 240, 210, 0.4); white-space: pre-line; }
   .paper p:first-of-type::first-letter { color: #6b3a55; font-family: ${display}; font-size: 1.5em; font-style: italic; }
   .paper p:last-child { color: #6b3a55; font-style: italic; margin-bottom: 0; }
   .paper p:last-child::before { content: "— "; }
