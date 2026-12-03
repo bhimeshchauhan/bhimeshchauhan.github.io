@@ -63,11 +63,15 @@ const Envelope = styled.article`
     mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
     -webkit-mask-position: top, bottom, left, right, center;
     mask-position: top, bottom, left, right, center;
-    -webkit-mask-size: 100% 28px, 100% 28px, 22px 140px, 22px 140px, 100% 100%;
-    mask-size: 100% 28px, 100% 28px, 22px 140px, 22px 140px, 100% 100%;
+    -webkit-mask-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px, 100% 100%;
+    mask-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px, 100% 100%;
     -webkit-mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     color: #2b2010;
+    /* a dark contact line plus a faint warm glow, both hugging the exact torn silhouette (drop-shadow
+       follows the real rendered/masked shape), so the burnt edge actually shows up against a dark page
+       instead of disappearing into it */
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 9px rgba(255, 190, 110, 0.3));
     isolation: isolate;
     margin: 0 1rem 1rem;
     padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.8rem, 5vw, 2.6rem);
@@ -83,8 +87,22 @@ const Envelope = styled.article`
     opacity: 0.75;
     pointer-events: none;
     position: absolute;
+    z-index: 0;
   }
-  .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; }
+  /* a charred black rim that hugs the exact torn contour on all four sides, like it was held to a flame */
+  .paper::after {
+    background-image: url(/ash/paper-edge-top-rim.png), url(/ash/paper-edge-bottom-rim.png), url(/ash/paper-edge-left-rim.png), url(/ash/paper-edge-right-rim.png);
+    background-position: top, bottom, left, right;
+    background-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px;
+    background-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
+    content: "";
+    inset: 0;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+  }
+  .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; z-index: 1; }
   .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
   .paper p:last-child { color: #0d3a26; font-family: ${inkFlourish}; font-size: 1.3em; font-style: normal; margin-bottom: 0; }
   .paper p:last-child::before { content: "— "; }
