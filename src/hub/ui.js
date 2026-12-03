@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 export const display = `"Bodoni Moda", "Cormorant Garamond", "Playfair Display", Georgia, serif`;
 export const accent = `"Cormorant Garamond", Georgia, serif`;
 export const hand = `"Caveat", "Segoe Script", cursive`;
-export const ink = `"Mrs Saint Delafield", "Dancing Script", "Segoe Script", cursive`;
+export const ink = `"Marck Script", "Dancing Script", "Segoe Script", cursive`;
 export const sans = `"DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif`;
 
 export const Wrap = styled.div`

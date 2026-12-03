@@ -39,15 +39,24 @@ const Envelope = styled.article`
       radial-gradient(circle at 73% 88%, rgba(120, 80, 35, 0.2), transparent 4%),
       radial-gradient(circle at 20% 82%, rgba(120, 80, 35, 0.17), transparent 4%),
       radial-gradient(circle at 48% 70%, rgba(120, 80, 35, 0.14), transparent 3%),
-      /* a soft tea-stain tint pooling toward the edges, not a hard vignette */
-      radial-gradient(ellipse 100% 90% at 50% 45%, rgba(224, 196, 142, 0.25) 0%, rgba(176, 140, 86, 0.3) 100%),
-      linear-gradient(160deg, #f1e3bf 0%, #e6d2a1 30%, #efe0b8 55%, #ddc78f 80%, #e9d7ab 100%);
-    box-shadow: inset 0 0 50px rgba(110, 75, 30, 0.22), inset 0 0 2px rgba(255, 250, 235, 0.5);
-    border: 1px solid rgba(110, 75, 30, 0.35);
-    border-radius: 2px 7px 3px 8px / 6px 2px 8px 3px;
+      /* a burnt, weathered vignette around the perimeter, like it's been handled for years */
+      radial-gradient(ellipse 78% 72% at 50% 48%, transparent 60%, rgba(92, 56, 18, 0.5) 100%),
+      linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
+    box-shadow: inset 0 0 2px rgba(255, 250, 235, 0.5);
+    clip-path: polygon(
+      0.8% 0.9%, 4% 0.3%, 7% 1.1%, 11% 0.2%, 15% 0.8%, 19% 0.1%, 24% 0.6%, 29% 0%, 34% 0.7%, 40% 0.2%, 46% 0.9%, 52% 0.1%,
+      58% 0.6%, 64% 0%, 70% 0.8%, 76% 0.2%, 82% 1%, 88% 0.3%, 93% 0.9%, 97% 0.2%, 99.4% 1.1%,
+      100% 5%, 99.3% 11%, 100% 17%, 99.5% 23%, 100% 29%, 99.2% 35%, 100% 41%, 99.4% 47%, 100% 53%, 99.1% 59%, 100% 65%,
+      99.3% 71%, 100% 77%, 99.2% 83%, 100% 89%, 99.4% 95%, 99.1% 99.2%,
+      95% 99.8%, 91% 99.1%, 86% 99.7%, 81% 99.2%, 76% 99.8%, 70% 99.1%, 64% 99.7%, 58% 99.3%, 52% 99.8%, 46% 99.1%, 40% 99.7%,
+      34% 99.2%, 29% 99.8%, 24% 99.3%, 19% 99.7%, 15% 99.1%, 11% 99.8%, 7% 99.2%, 4% 99.7%, 0.8% 99%,
+      0% 95%, 0.7% 89%, 0% 83%, 0.5% 77%, 0% 71%, 0.8% 65%, 0% 59%, 0.6% 53%, 0% 47%, 0.5% 41%, 0% 35%,
+      0.9% 29%, 0% 23%, 0.6% 17%, 0% 11%, 0.7% 5%
+    );
+    border-radius: 2px;
     color: #2b2010;
     margin: 0 1rem 1rem;
-    padding: clamp(1.4rem, 4vw, 2.4rem) clamp(1.3rem, 4vw, 2.2rem);
+    padding: clamp(1.6rem, 4.5vw, 2.6rem) clamp(1.6rem, 4.5vw, 2.6rem);
     position: relative;
   }
   /* a crease, as if the letter was once folded and kept in a pocket */
@@ -55,9 +64,9 @@ const Envelope = styled.article`
     background: linear-gradient(90deg, transparent, rgba(110, 75, 30, 0.14) 48%, rgba(255, 250, 235, 0.3) 50%, rgba(110, 75, 30, 0.14) 52%, transparent);
     content: ""; inset: 0; pointer-events: none; position: absolute;
   }
-  .paper p { font-family: ${ink}; font-size: clamp(1.7rem, 4.2vw, 2.15rem); font-weight: 400; line-height: 1.35; color: #2b2010; margin: 0 0 0.3em; text-shadow: 0 0 1px rgba(30, 20, 8, 0.5), 0.3px 0.4px 0 rgba(30, 20, 8, 0.3); white-space: pre-line; position: relative; }
-  .paper p:first-of-type::first-letter { color: #5c2a1a; font-family: ${display}; font-size: 1.6em; font-style: italic; text-shadow: 0.5px 0.5px 0 rgba(30, 20, 8, 0.4); }
-  .paper p:last-child { color: #5c2a1a; font-style: italic; margin-bottom: 0; }
+  .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; }
+  .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${display}; font-size: 1.6em; font-style: italic; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
+  .paper p:last-child { color: #0d3a26; font-style: italic; margin-bottom: 0; }
   .paper p:last-child::before { content: "— "; }
   .paper .acts { align-items: center; display: flex; gap: 0.6rem; margin-top: 0.6rem; position: relative; }
 `;
