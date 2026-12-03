@@ -7,6 +7,7 @@ export const display = `"Bodoni Moda", "Cormorant Garamond", "Playfair Display",
 export const accent = `"Cormorant Garamond", Georgia, serif`;
 export const hand = `"Caveat", "Segoe Script", cursive`;
 export const ink = `"Marck Script", "Dancing Script", "Segoe Script", cursive`;
+export const inkFlourish = `"Beau Rivage", "Marck Script", cursive`;
 export const sans = `"DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif`;
 
 export const Wrap = styled.div`

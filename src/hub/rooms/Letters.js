@@ -4,7 +4,7 @@ import { letters } from "../data/letters";
 import useLocal from "../useLocal";
 import { Form, Remove, uid, today } from "../edit";
 import { Button, GhostButton } from "../ui";
-import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display, ink } from "../ui";
+import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display, ink, inkFlourish } from "../ui";
 
 // Notes she chooses to save (not every draft) go through this function to a small, un-indexed table, so a note she
 // saves shows up here again whenever either of you opens this page, on any device, without anyone having to redeploy.
@@ -28,17 +28,23 @@ const Envelope = styled.article`
   &[data-open="true"] .seal::after { opacity: 1; }
   .paper {
     background:
-      /* the fine crosshatch of fibers real laid paper has, held up to the light */
-      repeating-linear-gradient(97deg, rgba(90, 60, 25, 0.07) 0, rgba(90, 60, 25, 0.07) 1px, transparent 1px, transparent 5px),
-      repeating-linear-gradient(7deg, rgba(90, 60, 25, 0.06) 0, rgba(90, 60, 25, 0.06) 1px, transparent 1px, transparent 7px),
-      /* foxing: the brown age-spots real old paper gets, scattered and irregular */
-      radial-gradient(circle at 12% 18%, rgba(120, 80, 35, 0.22), transparent 5%),
-      radial-gradient(circle at 34% 46%, rgba(120, 80, 35, 0.2), transparent 4%),
-      radial-gradient(circle at 61% 14%, rgba(120, 80, 35, 0.18), transparent 4%),
-      radial-gradient(circle at 88% 63%, rgba(120, 80, 35, 0.22), transparent 5%),
-      radial-gradient(circle at 73% 88%, rgba(120, 80, 35, 0.2), transparent 4%),
-      radial-gradient(circle at 20% 82%, rgba(120, 80, 35, 0.17), transparent 4%),
-      radial-gradient(circle at 48% 70%, rgba(120, 80, 35, 0.14), transparent 3%),
+      /* mottled, uneven blotches — the irregular discoloration real handmade paper has, never a repeating pattern */
+      radial-gradient(ellipse 16% 10% at 9% 22%, rgba(150, 105, 45, 0.16), transparent 70%),
+      radial-gradient(ellipse 22% 14% at 68% 10%, rgba(150, 105, 45, 0.13), transparent 70%),
+      radial-gradient(ellipse 18% 24% at 90% 55%, rgba(150, 105, 45, 0.15), transparent 70%),
+      radial-gradient(ellipse 26% 16% at 30% 60%, rgba(150, 105, 45, 0.11), transparent 70%),
+      radial-gradient(ellipse 20% 18% at 55% 85%, rgba(150, 105, 45, 0.14), transparent 70%),
+      radial-gradient(ellipse 14% 20% at 12% 85%, rgba(150, 105, 45, 0.1), transparent 70%),
+      /* foxing: the small brown age-spots real old paper gets, scattered and irregular */
+      radial-gradient(circle at 12% 18%, rgba(120, 80, 35, 0.3), transparent 4%),
+      radial-gradient(circle at 34% 46%, rgba(120, 80, 35, 0.26), transparent 3%),
+      radial-gradient(circle at 61% 14%, rgba(120, 80, 35, 0.24), transparent 3%),
+      radial-gradient(circle at 88% 63%, rgba(120, 80, 35, 0.3), transparent 4%),
+      radial-gradient(circle at 73% 88%, rgba(120, 80, 35, 0.26), transparent 3%),
+      radial-gradient(circle at 20% 82%, rgba(120, 80, 35, 0.22), transparent 3%),
+      radial-gradient(circle at 48% 70%, rgba(120, 80, 35, 0.18), transparent 2.5%),
+      radial-gradient(circle at 42% 32%, rgba(120, 80, 35, 0.2), transparent 2.5%),
+      radial-gradient(circle at 80% 28%, rgba(120, 80, 35, 0.22), transparent 3%),
       /* a burnt, weathered vignette around the perimeter, like it's been handled for years */
       radial-gradient(ellipse 78% 72% at 50% 48%, transparent 60%, rgba(92, 56, 18, 0.5) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
@@ -55,6 +61,7 @@ const Envelope = styled.article`
     );
     border-radius: 2px;
     color: #2b2010;
+    isolation: isolate;
     margin: 0 1rem 1rem;
     padding: clamp(1.6rem, 4.5vw, 2.6rem) clamp(1.6rem, 4.5vw, 2.6rem);
     position: relative;
@@ -65,8 +72,8 @@ const Envelope = styled.article`
     content: ""; inset: 0; pointer-events: none; position: absolute;
   }
   .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; }
-  .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${display}; font-size: 1.6em; font-style: italic; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
-  .paper p:last-child { color: #0d3a26; font-style: italic; margin-bottom: 0; }
+  .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
+  .paper p:last-child { color: #0d3a26; font-family: ${inkFlourish}; font-size: 1.3em; font-style: normal; margin-bottom: 0; }
   .paper p:last-child::before { content: "— "; }
   .paper .acts { align-items: center; display: flex; gap: 0.6rem; margin-top: 0.6rem; position: relative; }
 `;
