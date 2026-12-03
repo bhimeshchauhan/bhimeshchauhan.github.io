@@ -47,29 +47,27 @@ const Envelope = styled.article`
       radial-gradient(circle at 48% 66%, rgba(120, 80, 35, 0.18), transparent 2.5%),
       radial-gradient(circle at 42% 28%, rgba(120, 80, 35, 0.2), transparent 2.5%),
       radial-gradient(circle at 80% 24%, rgba(120, 80, 35, 0.22), transparent 3%),
-      radial-gradient(circle at 0% 0%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
-      radial-gradient(circle at 100% 0%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
-      radial-gradient(circle at 0% 100%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
-      radial-gradient(circle at 100% 100%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
-      radial-gradient(ellipse 70% 60% at 50% 50%, transparent 55%, rgba(60, 35, 12, 0.35) 85%, rgba(30, 17, 6, 0.6) 100%),
+      radial-gradient(140px circle at 0% 0%, rgba(25, 14, 4, 0.5), transparent 70%),
+      radial-gradient(140px circle at 100% 0%, rgba(25, 14, 4, 0.5), transparent 70%),
+      radial-gradient(140px circle at 0% 100%, rgba(25, 14, 4, 0.5), transparent 70%),
+      radial-gradient(140px circle at 100% 100%, rgba(25, 14, 4, 0.5), transparent 70%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
-    /* the center "fill" layer must be INSET by the strip thickness, not the full box — mask
-       layers combine by union (mask-composite: add), so a full-size fill here would make the
-       whole rectangle opaque regardless of what the edge images cut. The top/bottom strips are
-       also inset by the side-strip width so they don't overlap the left/right strips at the
-       corners — two independently-torn edges unioned together were making a blocky notch there. */
-    -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
-    mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
-    -webkit-mask-position: 50px top, 50px bottom, left, right, center;
-    mask-position: 50px top, 50px bottom, left, right, center;
-    -webkit-mask-size: calc(100% - 100px) 44px, calc(100% - 100px) 44px, 50px 140px, 50px 140px, calc(100% - 100px) calc(100% - 88px);
-    mask-size: calc(100% - 100px) 44px, calc(100% - 100px) 44px, 50px 140px, 50px 140px, calc(100% - 100px) calc(100% - 88px);
-    -webkit-mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
-    mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
-    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 9px rgba(255, 190, 110, 0.3));
+    /* Only the top and bottom are torn (a scroll cut/burnt top to bottom, straight sides) — a
+       fixed-height strip image on each, independent of the card's height so it never stretches
+       on a long letter. The center "fill" layer is inset by that strip height only (mask layers
+       union via mask-composite: add, so a full-height fill would paper over the cut). */
+    -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), linear-gradient(#fff, #fff);
+    mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), linear-gradient(#fff, #fff);
+    -webkit-mask-position: center top, center bottom, center;
+    mask-position: center top, center bottom, center;
+    -webkit-mask-size: 100% 44px, 100% 44px, 100% calc(100% - 88px);
+    mask-size: 100% 44px, 100% 44px, 100% calc(100% - 88px);
+    -webkit-mask-repeat: no-repeat, no-repeat, no-repeat;
+    mask-repeat: no-repeat, no-repeat, no-repeat;
+    filter: drop-shadow(0 1px 1px rgba(20, 10, 2, 0.6)) drop-shadow(0 0 10px rgba(255, 190, 110, 0.25));
     isolation: isolate;
     margin: 0;
-    padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.8rem, 5vw, 2.6rem);
+    padding: clamp(1.8rem, 5vw, 2.6rem) clamp(1.8rem, 5vw, 2.6rem) clamp(2.8rem, 7vw, 3.6rem);
     position: relative;
   }
   .paper::before {
@@ -78,16 +76,16 @@ const Envelope = styled.article`
     content: "";
     inset: 0;
     mix-blend-mode: multiply;
-    opacity: 0.75;
+    opacity: 0.5;
     pointer-events: none;
     position: absolute;
     z-index: 0;
   }
   .paper::after {
-    background-image: url(/ash/paper-edge-top-rim.png), url(/ash/paper-edge-bottom-rim.png), url(/ash/paper-edge-left-rim.png), url(/ash/paper-edge-right-rim.png);
-    background-position: 50px top, 50px bottom, left, right;
-    background-size: calc(100% - 100px) 44px, calc(100% - 100px) 44px, 50px 140px, 50px 140px;
-    background-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
+    background-image: url(/ash/paper-edge-top-rim.png), url(/ash/paper-edge-bottom-rim.png);
+    background-position: center top, center bottom;
+    background-size: 100% 44px, 100% 44px;
+    background-repeat: no-repeat, no-repeat;
     content: "";
     inset: 0;
     mix-blend-mode: multiply;
@@ -95,9 +93,9 @@ const Envelope = styled.article`
     position: absolute;
     z-index: 0;
   }
-  .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; z-index: 1; }
-  .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
-  .paper p:last-child { color: #0d3a26; font-family: ${inkFlourish}; font-size: 1.3em; font-style: normal; margin-bottom: 0; }
+  .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #1c3d2c; margin: 0 0 0.45em; white-space: pre-line; position: relative; z-index: 1; }
+  .paper p:first-of-type::first-letter { color: #14301f; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; }
+  .paper p:last-child { color: #14301f; font-family: ${inkFlourish}; font-size: 1.3em; font-style: normal; margin-bottom: 0; }
   .paper p:last-child::before { content: "— "; }
   .paper .acts { align-items: center; display: flex; gap: 0.6rem; margin-top: 0.6rem; position: relative; }
 `;
