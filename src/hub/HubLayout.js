@@ -18,7 +18,7 @@ import { sans, display, hand, Wrap, Icon } from "./ui";
 
 // Scoped to the hub: these only exist while a hub page is on screen.
 const HubStyle = createGlobalStyle`
-  html { scroll-behavior: smooth; background: #090c20; }
+  html { color-scheme: dark; scroll-behavior: smooth; background: #090c20; }
   body { background: #090c20; margin: 0; }
   .hub {
     --gold: #e8c26b; --gold2: #f6e3a6; --cream: #f6efdc; --muted: #dfe3f6; --rose: #f0aec3; --teal: #7ccdd3; --night: #070b1f;
@@ -194,6 +194,9 @@ export default function HubLayout({ title, description = "A little sky, just for
         <meta name="googlebot" content="noindex, nofollow, noarchive" />
         <meta name="referrer" content="no-referrer" />
         <meta name="theme-color" content="#070b1f" />
+        {/* This page already designs for dark: without this, Chrome's "darken web content" can repaint the lighter
+            paper/parchment elements and invert the ink, which is the opposite of what we built. */}
+        <meta name="color-scheme" content="dark" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

@@ -28,23 +28,21 @@ const Envelope = styled.article`
   &[data-open="true"] .seal::after { opacity: 1; }
   .paper {
     background:
-      repeating-linear-gradient(97deg, rgba(80, 52, 18, 0.06) 0, rgba(80, 52, 18, 0.06) 1px, transparent 1px, transparent 6px),
-      repeating-linear-gradient(7deg, rgba(80, 52, 18, 0.05) 0, rgba(80, 52, 18, 0.05) 1px, transparent 1px, transparent 8px),
-      radial-gradient(circle at 8% 15%, rgba(70, 45, 15, 0.18), transparent 22%),
-      radial-gradient(circle at 92% 8%, rgba(70, 45, 15, 0.14), transparent 26%),
-      radial-gradient(circle at 75% 85%, rgba(70, 45, 15, 0.16), transparent 32%),
-      radial-gradient(circle at 20% 92%, rgba(70, 45, 15, 0.12), transparent 28%),
+      repeating-linear-gradient(97deg, rgba(40, 24, 8, 0.07) 0, rgba(40, 24, 8, 0.07) 1px, transparent 1px, transparent 6px),
+      repeating-linear-gradient(7deg, rgba(40, 24, 8, 0.06) 0, rgba(40, 24, 8, 0.06) 1px, transparent 1px, transparent 8px),
       /* foxing: the brown age-spots real old paper gets */
-      radial-gradient(circle at 34% 46%, rgba(100, 65, 25, 0.16), transparent 4%),
-      radial-gradient(circle at 61% 71%, rgba(100, 65, 25, 0.14), transparent 3%),
-      radial-gradient(circle at 48% 22%, rgba(100, 65, 25, 0.12), transparent 3%),
-      radial-gradient(circle at 15% 60%, rgba(100, 65, 25, 0.13), transparent 3%),
-      radial-gradient(circle at 80% 40%, rgba(100, 65, 25, 0.1), transparent 3%),
-      linear-gradient(160deg, #e6cc96 0%, #d6b374 32%, #e9d29f 55%, #c9a05f 80%, #ddbf8c 100%);
-    box-shadow: inset 0 0 80px rgba(70, 45, 15, 0.3), inset 0 0 2px rgba(255, 255, 255, 0.3);
-    border: 1px solid rgba(90, 60, 20, 0.3);
+      radial-gradient(circle at 34% 46%, rgba(60, 35, 10, 0.2), transparent 4%),
+      radial-gradient(circle at 61% 71%, rgba(60, 35, 10, 0.18), transparent 3%),
+      radial-gradient(circle at 48% 22%, rgba(60, 35, 10, 0.15), transparent 3%),
+      radial-gradient(circle at 15% 60%, rgba(60, 35, 10, 0.16), transparent 3%),
+      radial-gradient(circle at 80% 40%, rgba(60, 35, 10, 0.13), transparent 3%),
+      /* a worn, almost-scorched vignette, so the page looks kept and read for years, not printed yesterday */
+      radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(30, 16, 4, 0.55) 100%),
+      linear-gradient(160deg, #caa868 0%, #a9833f 30%, #bd9850 52%, #8a6228 78%, #a77f3e 100%);
+    box-shadow: inset 0 0 110px rgba(30, 16, 4, 0.55), inset 0 0 2px rgba(255, 240, 210, 0.2);
+    border: 1px solid rgba(40, 24, 8, 0.5);
     border-radius: 2px 7px 3px 8px / 6px 2px 8px 3px;
-    color: #241a09;
+    color: #19100a;
     margin: 0 1rem 1rem;
     padding: clamp(1.4rem, 4vw, 2.4rem) clamp(1.3rem, 4vw, 2.2rem);
     position: relative;
@@ -65,9 +63,9 @@ const Envelope = styled.article`
   }
   .patch-a { height: 46px; width: 64px; right: 10px; top: 14px; transform: rotate(-7deg); border-radius: 3px; }
   .patch-b { height: 34px; width: 50px; left: 18px; bottom: 22px; transform: rotate(5deg); border-radius: 3px; }
-  .paper p { font-family: ${ink}; font-size: clamp(1.7rem, 4.2vw, 2.15rem); font-weight: 400; line-height: 1.35; color: #241a09; margin: 0 0 0.3em; text-shadow: 0 0 1px rgba(36, 26, 9, 0.5), 0.3px 0.4px 0 rgba(36, 26, 9, 0.35); white-space: pre-line; position: relative; }
-  .paper p:first-of-type::first-letter { color: #5c2a1a; font-family: ${display}; font-size: 1.6em; font-style: italic; text-shadow: 0.5px 0.5px 0 rgba(36, 26, 9, 0.4); }
-  .paper p:last-child { color: #5c2a1a; font-style: italic; margin-bottom: 0; }
+  .paper p { font-family: ${ink}; font-size: clamp(1.7rem, 4.2vw, 2.15rem); font-weight: 400; line-height: 1.35; color: #19100a; margin: 0 0 0.3em; text-shadow: 0 0 1px rgba(15, 9, 4, 0.6), 0.3px 0.4px 0 rgba(15, 9, 4, 0.4); white-space: pre-line; position: relative; }
+  .paper p:first-of-type::first-letter { color: #3c130c; font-family: ${display}; font-size: 1.6em; font-style: italic; text-shadow: 0.5px 0.5px 0 rgba(15, 9, 4, 0.5); }
+  .paper p:last-child { color: #3c130c; font-style: italic; margin-bottom: 0; }
   .paper p:last-child::before { content: "— "; }
   .paper .acts { align-items: center; display: flex; gap: 0.6rem; margin-top: 0.6rem; position: relative; }
 `;
@@ -147,7 +145,7 @@ export default function Letters({ focusId } = {}) {
                       <span className="patch patch-a" aria-hidden="true" />
                       <span className="patch patch-b" aria-hidden="true" />
                       {l.body.map((para, i) => <p key={i}>{para}</p>)}
-                      {l.mine ? (
+                      {l.mine && !l.posted ? (
                         <div className="acts">
                           <GhostButton type="button" onClick={() => editThis(l)}>Edit this</GhostButton>
                         </div>
