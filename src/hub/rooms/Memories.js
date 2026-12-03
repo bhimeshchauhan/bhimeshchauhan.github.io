@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import Countdown from "../Countdown";
 import { memories } from "../data/memories";
 import useLocal from "../useLocal";
 import { Form, Disclose, Remove, PhotoInput, uid, today } from "../edit";
-import { Button } from "../ui";
+import { Button, GhostButton } from "../ui";
+import { NOTES_URL } from "./Letters";
 
 import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, Card, display } from "../ui";
 
@@ -25,11 +26,21 @@ const Line = styled.ol`
 `;
 
 const nice = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
+const snippet = (text) => (text.length > 160 ? `${text.slice(0, 160).trim()}…` : text);
 
-export default function Memories() {
+export default function Memories({ onJump } = {}) {
   const [mine, setMine] = useLocal("ash-hub-my-memories-v1", []);
+  const [notes, setNotes] = useState([]);
   const [f, setF] = useState({ date: today(), title: "", body: "", image: "" });
-  const sorted = [...mine.map((m) => ({ ...m, mine: true })), ...memories].sort((a, b) => (a.date < b.date ? 1 : -1));
+
+  useEffect(() => {
+    let live = true;
+    fetch(NOTES_URL).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { if (live) setNotes(d.notes || []); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+
+  const letterEntries = notes.map((n) => ({ id: n.id, date: n.date, title: n.title || "A note from me", body: snippet(n.body.trim()), isLetter: true }));
+  const sorted = [...mine.map((m) => ({ ...m, mine: true })), ...letterEntries, ...memories].sort((a, b) => (a.date < b.date ? 1 : -1));
   const save = (close) => (e) => { e.preventDefault(); if (!f.title.trim()) return; setMine((l) => [{ id: uid(), ...f, title: f.title.trim(), body: f.body.trim() }, ...l]); setF({ date: today(), title: "", body: "", image: "" }); close(); };
   return (
     <>
@@ -45,10 +56,11 @@ export default function Memories() {
               <li key={m.id || m.date + m.title}>
                 <Reveal>
                   <Card>
-                    <div className="when">{nice(m.date)}</div>
+                    <div className="when">{nice(m.date)}{m.isLetter ? " · A LETTER" : ""}</div>
                     <h3>{m.title}</h3>
                     <p>{m.body}</p>
                     {m.image ? <img src={m.image} alt={m.title} loading="lazy" /> : null}
+                    {m.isLetter ? <p style={{ marginTop: "0.8rem" }}><GhostButton type="button" onClick={() => onJump && onJump(m.id)}>Read the letter →</GhostButton></p> : null}
                     {m.mine ? <p style={{ marginTop: "0.8rem" }}><Remove type="button" aria-label="Remove this memory" onClick={() => setMine((l) => l.filter((x) => x.id !== m.id))}>✕</Remove></p> : null}
                   </Card>
                 </Reveal>

@@ -8,7 +8,7 @@ import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display, ink } f
 
 // Notes she chooses to save (not every draft) go through this function to a small, un-indexed table, so a note she
 // saves shows up here again whenever either of you opens this page, on any device, without anyone having to redeploy.
-const NOTES_URL = process.env.GATSBY_NOTES_URL || "https://svrkaceygixujjakhfsl.functions.supabase.co/ash-notes";
+export const NOTES_URL = process.env.GATSBY_NOTES_URL || "https://svrkaceygixujjakhfsl.functions.supabase.co/ash-notes";
 
 const Envelope = styled.article`
   ${glass}
@@ -48,8 +48,8 @@ const Envelope = styled.article`
 const nice = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
 const toBody = (text) => text.trim().split(/\n{2,}/);
 
-export default function Letters() {
-  const [open, setOpen] = useState(letters[0] ? letters[0].id : null);
+export default function Letters({ focusId } = {}) {
+  const [open, setOpen] = useState(focusId || (letters[0] ? letters[0].id : null));
   const [mine, setMine] = useLocal("ash-hub-my-letters-v1", []); // her drafts, this device only, until she saves one
   const [remote, setRemote] = useState([]); // the notes she has saved, fetched fresh every time this page loads
   const [editing, setEditing] = useState(null);
@@ -61,6 +61,12 @@ export default function Letters() {
     fetch(NOTES_URL).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { if (live) setRemote(d.notes || []); }).catch(() => {});
     return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    if (!focusId) return;
+    const el = document.getElementById(`letter-card-${focusId}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focusId]);
 
   const remoteIds = new Set(remote.map((n) => n.id));
   const saved = remote.map((n) => ({ id: n.id, date: n.date, title: n.title || "A note from me", body: toBody(n.body), mine: true, posted: true }));
@@ -104,7 +110,7 @@ export default function Letters() {
             const isOpen = open === l.id;
             return (
               <Reveal key={l.id}>
-                <Envelope data-open={isOpen}>
+                <Envelope id={`letter-card-${l.id}`} data-open={isOpen}>
                   <button type="button" className="head" aria-expanded={isOpen} aria-controls={`letter-${l.id}`} onClick={() => setOpen(isOpen ? null : l.id)}>
                     <span><span className="date">{nice(l.date)}{l.mine && !l.posted ? <em>(draft)</em> : null}</span><span className="title">{l.title}</span></span>
                     <span className="seal" aria-hidden="true">♡</span>
