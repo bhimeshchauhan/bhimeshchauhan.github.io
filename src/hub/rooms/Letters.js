@@ -14,53 +14,51 @@ export const NOTES_URL = process.env.GATSBY_NOTES_URL || "https://svrkaceygixujj
 const Envelope = styled.article`
   ${glass}
   margin-bottom: 1rem;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
   button.head {
-    align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 1rem; justify-content: space-between; padding: 1.2rem 1.4rem; text-align: left; width: 100%;
+    align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 1rem; justify-content: space-between; padding: 1.2rem 1.4rem; text-align: left; width: 100%; position: relative; z-index: 1;
   }
   .date { color: var(--gold); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
   .date em { color: inherit; font-style: normal; opacity: 0.6; margin-left: 0.5em; text-transform: none; }
   .title { color: var(--cream); display: block; font-family: ${display}; font-size: 1.6rem; font-weight: 600; line-height: 1.15; margin-top: 0.25rem; }
-  .seal { align-items: center; background: radial-gradient(circle at 35% 30%, #e0596f, #a8243a 60%, #7a1628); border-radius: 50% 46% 52% 48%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(0, 0, 0, 0.3), inset 0 2px 3px rgba(255, 200, 200, 0.4); color: rgba(255, 220, 225, 0.9); display: flex; flex: none; font-size: 1.1rem; height: 46px; justify-content: center; position: relative; transition: transform 0.6s cubic-bezier(.22,1,.36,1), opacity 0.4s; width: 46px; }
+  .seal { align-items: center; background: radial-gradient(circle at 35% 30%, #e0596f, #a8243a 60%, #7a1628); border-radius: 50% 46% 52% 48%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(0, 0, 0, 0.3), inset 0 2px 3px rgba(255, 200, 200, 0.4); color: rgba(255, 220, 225, 0.9); display: flex; flex: none; font-size: 1.1rem; height: 46px; justify-content: center; position: relative; transition: transform 0.6s cubic-bezier(.22,1,.36,1), opacity 0.4s; width: 46px; z-index: 1; }
   .seal::before { border: 1.5px dashed rgba(255, 220, 225, 0.45); border-radius: 50%; content: ""; inset: 5px; position: absolute; }
   .seal::after { background: linear-gradient(115deg, transparent 47%, rgba(30, 8, 14, 0.85) 48.5%, rgba(30, 8, 14, 0.85) 51.5%, transparent 53%); content: ""; inset: 0; opacity: 0; position: absolute; transition: opacity 0.3s 0.2s; }
   &[data-open="true"] .seal { opacity: 0.55; transform: rotate(-16deg) scale(0.88) translateX(-4px); }
   &[data-open="true"] .seal::after { opacity: 1; }
-  .paper {
+
+  /* Open: the whole card — header and body together — becomes one torn/charred parchment sheet,
+     not a rectangular panel with a smaller irregular shape floating inside it. That outer rectangle
+     (the glass card background/border/shadow) is exactly the "square" that kept showing up no
+     matter how good the inner shape looked, so it's replaced entirely here, not just hidden behind. */
+  &[data-open="true"] {
     background:
-      /* mottled, uneven blotches — the irregular discoloration real handmade paper has, never a repeating pattern */
-      radial-gradient(ellipse 16% 10% at 9% 22%, rgba(150, 105, 45, 0.16), transparent 70%),
-      radial-gradient(ellipse 22% 14% at 68% 10%, rgba(150, 105, 45, 0.13), transparent 70%),
-      radial-gradient(ellipse 18% 24% at 90% 55%, rgba(150, 105, 45, 0.15), transparent 70%),
-      radial-gradient(ellipse 26% 16% at 30% 60%, rgba(150, 105, 45, 0.11), transparent 70%),
-      radial-gradient(ellipse 20% 18% at 55% 85%, rgba(150, 105, 45, 0.14), transparent 70%),
-      radial-gradient(ellipse 14% 20% at 12% 85%, rgba(150, 105, 45, 0.1), transparent 70%),
-      /* foxing: the small brown age-spots real old paper gets, scattered and irregular */
-      radial-gradient(circle at 12% 18%, rgba(120, 80, 35, 0.3), transparent 4%),
-      radial-gradient(circle at 34% 46%, rgba(120, 80, 35, 0.26), transparent 3%),
-      radial-gradient(circle at 61% 14%, rgba(120, 80, 35, 0.24), transparent 3%),
-      radial-gradient(circle at 88% 63%, rgba(120, 80, 35, 0.3), transparent 4%),
-      radial-gradient(circle at 73% 88%, rgba(120, 80, 35, 0.26), transparent 3%),
-      radial-gradient(circle at 20% 82%, rgba(120, 80, 35, 0.22), transparent 3%),
-      radial-gradient(circle at 48% 70%, rgba(120, 80, 35, 0.18), transparent 2.5%),
-      radial-gradient(circle at 42% 32%, rgba(120, 80, 35, 0.2), transparent 2.5%),
-      radial-gradient(circle at 80% 28%, rgba(120, 80, 35, 0.22), transparent 3%),
-      /* heavy charring at the corners, like a page that's been near fire, fading in toward the center */
+      radial-gradient(ellipse 16% 10% at 9% 14%, rgba(150, 105, 45, 0.16), transparent 70%),
+      radial-gradient(ellipse 22% 14% at 68% 8%, rgba(150, 105, 45, 0.13), transparent 70%),
+      radial-gradient(ellipse 18% 24% at 90% 45%, rgba(150, 105, 45, 0.15), transparent 70%),
+      radial-gradient(ellipse 26% 16% at 30% 55%, rgba(150, 105, 45, 0.11), transparent 70%),
+      radial-gradient(ellipse 20% 18% at 55% 80%, rgba(150, 105, 45, 0.14), transparent 70%),
+      radial-gradient(ellipse 14% 20% at 12% 82%, rgba(150, 105, 45, 0.1), transparent 70%),
+      radial-gradient(circle at 12% 12%, rgba(120, 80, 35, 0.3), transparent 4%),
+      radial-gradient(circle at 34% 40%, rgba(120, 80, 35, 0.26), transparent 3%),
+      radial-gradient(circle at 61% 10%, rgba(120, 80, 35, 0.24), transparent 3%),
+      radial-gradient(circle at 88% 58%, rgba(120, 80, 35, 0.3), transparent 4%),
+      radial-gradient(circle at 73% 85%, rgba(120, 80, 35, 0.26), transparent 3%),
+      radial-gradient(circle at 20% 80%, rgba(120, 80, 35, 0.22), transparent 3%),
+      radial-gradient(circle at 48% 66%, rgba(120, 80, 35, 0.18), transparent 2.5%),
+      radial-gradient(circle at 42% 28%, rgba(120, 80, 35, 0.2), transparent 2.5%),
+      radial-gradient(circle at 80% 24%, rgba(120, 80, 35, 0.22), transparent 3%),
       radial-gradient(circle at 0% 0%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
       radial-gradient(circle at 100% 0%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
       radial-gradient(circle at 0% 100%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
       radial-gradient(circle at 100% 100%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
-      /* a darker scorched band hugging all four edges */
       radial-gradient(ellipse 70% 60% at 50% 50%, transparent 55%, rgba(60, 35, 12, 0.35) 85%, rgba(30, 17, 6, 0.6) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
-    /* no box-shadow here: an inset shadow follows the element's actual rectangular border box,
-       not the masked/irregular shape, so it was drawing a faint straight-edged rectangle right
-       through the torn silhouette — exactly the "square" artifact that was reported. */
-    /* An irregular, charred edge on all four sides: top/bottom are fixed-height strips, left/right
-       are a seamlessly-repeating vertical strip (mask-repeat: repeat-y), so none of them stretch or
-       warp on a long letter the way one single mask image would. The middle layer keeps the body
-       of the sheet fully opaque, so it still reads as one continuous piece of paper. */
+    border-color: transparent;
+    box-shadow: none;
+    /* same torn-edge technique as before, now cutting the whole card (header included) */
     -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
     mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
     -webkit-mask-position: top, bottom, left, right, center;
@@ -69,18 +67,14 @@ const Envelope = styled.article`
     mask-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px, 100% 100%;
     -webkit-mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
-    color: #2b2010;
-    /* a dark contact line plus a faint warm glow, both hugging the exact torn silhouette (drop-shadow
-       follows the real rendered/masked shape), so the burnt edge actually shows up against a dark page
-       instead of disappearing into it */
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 9px rgba(255, 190, 110, 0.3));
     isolation: isolate;
-    margin: 0.9rem 1rem 1rem;
-    padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.8rem, 5vw, 2.6rem);
-    position: relative;
   }
-  /* fine paper grain — this is what makes it read as a textured surface rather than a flat color */
-  .paper::before {
+  &[data-open="true"] button.head { padding-top: 2.4rem; }
+  &[data-open="true"] .date { color: #6b4620; }
+  &[data-open="true"] .title { color: #241a08; }
+  /* fine paper grain */
+  &[data-open="true"]::before {
     background-image: url(/ash/paper-grain.png);
     background-repeat: repeat;
     content: "";
@@ -92,7 +86,7 @@ const Envelope = styled.article`
     z-index: 0;
   }
   /* a charred black rim that hugs the exact torn contour on all four sides, like it was held to a flame */
-  .paper::after {
+  &[data-open="true"]::after {
     background-image: url(/ash/paper-edge-top-rim.png), url(/ash/paper-edge-bottom-rim.png), url(/ash/paper-edge-left-rim.png), url(/ash/paper-edge-right-rim.png);
     background-position: top, bottom, left, right;
     background-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px;
@@ -104,6 +98,7 @@ const Envelope = styled.article`
     position: absolute;
     z-index: 0;
   }
+  .paper { margin: 0; padding: 0 clamp(1.8rem, 5vw, 2.6rem) clamp(1.4rem, 4vw, 2.2rem); position: relative; z-index: 1; }
   .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; z-index: 1; }
   .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
   .paper p:last-child { color: #0d3a26; font-family: ${inkFlourish}; font-size: 1.3em; font-style: normal; margin-bottom: 0; }
