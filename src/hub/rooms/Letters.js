@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { letters } from "../data/letters";
 import useLocal from "../useLocal";
-import { Form, Remove, uid, today } from "../edit";
+import { Form, uid, today } from "../edit";
 import { Button, GhostButton } from "../ui";
 import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display, ink, inkFlourish } from "../ui";
 
@@ -152,11 +152,6 @@ export default function Letters({ focusId } = {}) {
     openOne(id); resetForm();
   };
   const editThis = (l) => { setT(l.title); setB(l.body.join("\n\n")); setEditing(l.id); setComposeOpen(true); };
-  const removeDraft = (id) => setMine((m) => m.filter((x) => x.id !== id));
-  const removeSaved = (id) => {
-    setRemote((r) => r.filter((x) => x.id !== id));
-    fetch(`${NOTES_URL}?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
-  };
 
   return (
     <>
@@ -183,7 +178,6 @@ export default function Letters({ focusId } = {}) {
                           <GhostButton type="button" onClick={() => editThis(l)}>Edit this</GhostButton>
                         </div>
                       ) : null}
-                      {l.mine ? <Remove type="button" style={{ position: "absolute", top: "0.8rem", right: "0.8rem" }} aria-label={l.posted ? "Delete this saved note" : "Delete this draft"} onClick={() => (l.posted ? removeSaved(l.id) : removeDraft(l.id))}>✕</Remove> : null}
                     </div>
                   )}
                 </Envelope>
