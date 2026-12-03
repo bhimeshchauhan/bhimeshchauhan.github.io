@@ -16,24 +16,21 @@ const Envelope = styled.article`
   margin-bottom: 1rem;
   overflow: visible;
   position: relative;
-  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
   button.head {
-    align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 1rem; justify-content: space-between; padding: 1.2rem 1.4rem; text-align: left; width: 100%; position: relative; z-index: 1;
+    align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 1rem; justify-content: space-between; padding: 1.2rem 1.4rem; text-align: left; width: 100%;
   }
   .date { color: var(--gold); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
   .date em { color: inherit; font-style: normal; opacity: 0.6; margin-left: 0.5em; text-transform: none; }
   .title { color: var(--cream); display: block; font-family: ${display}; font-size: 1.6rem; font-weight: 600; line-height: 1.15; margin-top: 0.25rem; }
-  .seal { align-items: center; background: radial-gradient(circle at 35% 30%, #e0596f, #a8243a 60%, #7a1628); border-radius: 50% 46% 52% 48%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(0, 0, 0, 0.3), inset 0 2px 3px rgba(255, 200, 200, 0.4); color: rgba(255, 220, 225, 0.9); display: flex; flex: none; font-size: 1.1rem; height: 46px; justify-content: center; position: relative; transition: transform 0.6s cubic-bezier(.22,1,.36,1), opacity 0.4s; width: 46px; z-index: 1; }
+  .seal { align-items: center; background: radial-gradient(circle at 35% 30%, #e0596f, #a8243a 60%, #7a1628); border-radius: 50% 46% 52% 48%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(0, 0, 0, 0.3), inset 0 2px 3px rgba(255, 200, 200, 0.4); color: rgba(255, 220, 225, 0.9); display: flex; flex: none; font-size: 1.1rem; height: 46px; justify-content: center; position: relative; transition: transform 0.6s cubic-bezier(.22,1,.36,1), opacity 0.4s; width: 46px; }
   .seal::before { border: 1.5px dashed rgba(255, 220, 225, 0.45); border-radius: 50%; content: ""; inset: 5px; position: absolute; }
   .seal::after { background: linear-gradient(115deg, transparent 47%, rgba(30, 8, 14, 0.85) 48.5%, rgba(30, 8, 14, 0.85) 51.5%, transparent 53%); content: ""; inset: 0; opacity: 0; position: absolute; transition: opacity 0.3s 0.2s; }
   &[data-open="true"] .seal { opacity: 0.55; transform: rotate(-16deg) scale(0.88) translateX(-4px); }
   &[data-open="true"] .seal::after { opacity: 1; }
-
-  /* Open: the whole card — header and body together — becomes one torn/charred parchment sheet,
-     not a rectangular panel with a smaller irregular shape floating inside it. That outer rectangle
-     (the glass card background/border/shadow) is exactly the "square" that kept showing up no
-     matter how good the inner shape looked, so it's replaced entirely here, not just hidden behind. */
-  &[data-open="true"] {
+  /* The header stays a plain rectangular bar (the "table" the paper sits on) so its title text
+     never gets near the torn/burnt edge. Only the letter body itself (.paper, below the header)
+     gets the parchment treatment. */
+  .paper {
     background:
       radial-gradient(ellipse 16% 10% at 9% 14%, rgba(150, 105, 45, 0.16), transparent 70%),
       radial-gradient(ellipse 22% 14% at 68% 8%, rgba(150, 105, 45, 0.13), transparent 70%),
@@ -56,25 +53,26 @@ const Envelope = styled.article`
       radial-gradient(circle at 100% 100%, rgba(25, 14, 4, 0.85), rgba(60, 35, 12, 0.4) 16%, transparent 34%),
       radial-gradient(ellipse 70% 60% at 50% 50%, transparent 55%, rgba(60, 35, 12, 0.35) 85%, rgba(30, 17, 6, 0.6) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
-    border-color: transparent;
-    box-shadow: none;
-    /* same torn-edge technique as before, now cutting the whole card (header included) */
+    /* the center "fill" layer must be INSET by the strip thickness, not the full box — mask
+       layers combine by union (mask-composite: add), so a full-size fill here would make the
+       whole rectangle opaque regardless of what the edge images cut. The top/bottom strips are
+       also inset by the side-strip width so they don't overlap the left/right strips at the
+       corners — two independently-torn edges unioned together were making a blocky notch there. */
     -webkit-mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
     mask-image: url(/ash/paper-edge-top.png), url(/ash/paper-edge-bottom.png), url(/ash/paper-edge-left.png), url(/ash/paper-edge-right.png), linear-gradient(#fff, #fff);
-    -webkit-mask-position: top, bottom, left, right, center;
-    mask-position: top, bottom, left, right, center;
-    -webkit-mask-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px, 100% 100%;
-    mask-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px, 100% 100%;
+    -webkit-mask-position: 34px top, 34px bottom, left, right, center;
+    mask-position: 34px top, 34px bottom, left, right, center;
+    -webkit-mask-size: calc(100% - 68px) 44px, calc(100% - 68px) 44px, 34px 140px, 34px 140px, calc(100% - 68px) calc(100% - 88px);
+    mask-size: calc(100% - 68px) 44px, calc(100% - 68px) 44px, 34px 140px, 34px 140px, calc(100% - 68px) calc(100% - 88px);
     -webkit-mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 9px rgba(255, 190, 110, 0.3));
     isolation: isolate;
+    margin: 0;
+    padding: clamp(1.4rem, 4vw, 2.2rem) clamp(1.8rem, 5vw, 2.6rem);
+    position: relative;
   }
-  &[data-open="true"] button.head { padding-top: 2.4rem; }
-  &[data-open="true"] .date { color: #6b4620; }
-  &[data-open="true"] .title { color: #241a08; }
-  /* fine paper grain */
-  &[data-open="true"]::before {
+  .paper::before {
     background-image: url(/ash/paper-grain.png);
     background-repeat: repeat;
     content: "";
@@ -85,11 +83,10 @@ const Envelope = styled.article`
     position: absolute;
     z-index: 0;
   }
-  /* a charred black rim that hugs the exact torn contour on all four sides, like it was held to a flame */
-  &[data-open="true"]::after {
+  .paper::after {
     background-image: url(/ash/paper-edge-top-rim.png), url(/ash/paper-edge-bottom-rim.png), url(/ash/paper-edge-left-rim.png), url(/ash/paper-edge-right-rim.png);
-    background-position: top, bottom, left, right;
-    background-size: 100% 44px, 100% 44px, 34px 140px, 34px 140px;
+    background-position: 34px top, 34px bottom, left, right;
+    background-size: calc(100% - 68px) 44px, calc(100% - 68px) 44px, 34px 140px, 34px 140px;
     background-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
     content: "";
     inset: 0;
@@ -98,7 +95,6 @@ const Envelope = styled.article`
     position: absolute;
     z-index: 0;
   }
-  .paper { margin: 0; padding: 0 clamp(1.8rem, 5vw, 2.6rem) clamp(1.4rem, 4vw, 2.2rem); position: relative; z-index: 1; }
   .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; z-index: 1; }
   .paper p:first-of-type::first-letter { color: #0d3a26; font-family: ${inkFlourish}; font-size: 2.1em; font-style: normal; text-shadow: 0.5px 0.5px 0 rgba(19, 78, 50, 0.3); }
   .paper p:last-child { color: #0d3a26; font-family: ${inkFlourish}; font-size: 1.3em; font-style: normal; margin-bottom: 0; }
