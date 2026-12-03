@@ -4,7 +4,7 @@ import { letters } from "../data/letters";
 import useLocal from "../useLocal";
 import { Form, Remove, uid, today } from "../edit";
 import { Button, GhostButton } from "../ui";
-import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display } from "../ui";
+import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display, ink } from "../ui";
 
 // Notes she chooses to save (not every draft) go through this function to a small, un-indexed table, so a note she
 // saves shows up here again whenever either of you opens this page, on any device, without anyone having to redeploy.
@@ -26,10 +26,23 @@ const Envelope = styled.article`
   .seal::after { background: linear-gradient(115deg, transparent 47%, rgba(30, 8, 14, 0.85) 48.5%, rgba(30, 8, 14, 0.85) 51.5%, transparent 53%); content: ""; inset: 0; opacity: 0; position: absolute; transition: opacity 0.3s 0.2s; }
   &[data-open="true"] .seal { opacity: 0.55; transform: rotate(-16deg) scale(0.88) translateX(-4px); }
   &[data-open="true"] .seal::after { opacity: 1; }
-  .paper { background: linear-gradient(180deg, rgba(246, 239, 220, 0.96), rgba(236, 225, 196, 0.96)); color: #2b2440; margin: 0 1rem 1rem; padding: clamp(1.2rem, 4vw, 2rem); border-radius: 10px; }
-  .paper p { font-family: ${display}; font-size: clamp(1.2rem, 3vw, 1.45rem); line-height: 1.55; margin: 0 0 1rem; white-space: pre-line; }
+  .paper {
+    background:
+      radial-gradient(ellipse at 15% 8%, rgba(120, 90, 50, 0.12), transparent 55%),
+      radial-gradient(ellipse at 85% 92%, rgba(120, 90, 50, 0.1), transparent 55%),
+      linear-gradient(180deg, rgba(246, 237, 212, 0.97), rgba(230, 216, 180, 0.97));
+    box-shadow: inset 0 0 60px rgba(90, 60, 20, 0.12);
+    color: #3a2f1e;
+    margin: 0 1rem 1rem;
+    padding: clamp(1.4rem, 4vw, 2.4rem) clamp(1.3rem, 4vw, 2.2rem);
+    border-radius: 6px;
+    position: relative;
+  }
+  .paper p { font-family: ${ink}; font-size: clamp(1.7rem, 4.2vw, 2.15rem); font-weight: 400; line-height: 1.35; color: #3c2f1a; margin: 0 0 0.3em; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); white-space: pre-line; }
+  .paper p:first-of-type::first-letter { color: #6b3a55; font-family: ${display}; font-size: 1.5em; font-style: italic; }
   .paper p:last-child { color: #6b3a55; font-style: italic; margin-bottom: 0; }
-  .paper .acts { align-items: center; display: flex; gap: 0.6rem; margin-top: 0.4rem; }
+  .paper p:last-child::before { content: "— "; }
+  .paper .acts { align-items: center; display: flex; gap: 0.6rem; margin-top: 0.6rem; }
 `;
 
 const nice = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
