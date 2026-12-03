@@ -20,6 +20,12 @@ import { sans, display, hand, Wrap, Icon } from "./ui";
 const HubStyle = createGlobalStyle`
   html { color-scheme: dark; scroll-behavior: smooth; background: #090c20; }
   body { background: #090c20; margin: 0; }
+  /* Chrome's "automatically darken web content" only backs off a page once it sees the page
+     actually respond to prefers-color-scheme: dark itself — the meta tag alone isn't enough
+     for every Chrome version, so restate the same dark background here too. */
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #090c20; }
+  }
   .hub {
     --gold: #e8c26b; --gold2: #f6e3a6; --cream: #f6efdc; --muted: #dfe3f6; --rose: #f0aec3; --teal: #7ccdd3; --night: #070b1f;
     color: var(--cream); font-family: ${sans}; min-height: 100vh; position: relative;
