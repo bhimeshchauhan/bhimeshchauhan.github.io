@@ -54,7 +54,9 @@ const Envelope = styled.article`
       /* a darker scorched band hugging all four edges */
       radial-gradient(ellipse 70% 60% at 50% 50%, transparent 55%, rgba(60, 35, 12, 0.35) 85%, rgba(30, 17, 6, 0.6) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
-    box-shadow: inset 0 0 2px rgba(255, 250, 235, 0.5);
+    /* no box-shadow here: an inset shadow follows the element's actual rectangular border box,
+       not the masked/irregular shape, so it was drawing a faint straight-edged rectangle right
+       through the torn silhouette — exactly the "square" artifact that was reported. */
     /* An irregular, charred edge on all four sides: top/bottom are fixed-height strips, left/right
        are a seamlessly-repeating vertical strip (mask-repeat: repeat-y), so none of them stretch or
        warp on a long letter the way one single mask image would. The middle layer keeps the body
