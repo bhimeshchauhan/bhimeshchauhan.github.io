@@ -10,18 +10,6 @@ import { Wrap, Eyebrow, H2, Lede, Hand, Section, Reveal, glass, display, ink, in
 // saves shows up here again whenever either of you opens this page, on any device, without anyone having to redeploy.
 export const NOTES_URL = process.env.GATSBY_NOTES_URL || "https://svrkaceygixujjakhfsl.functions.supabase.co/ash-notes";
 
-// A smooth-but-irregular torn/burnt paper edge, hand-drawn as bezier curves (not a repeating zigzag) in
-// objectBoundingBox units (0–1) so it scales correctly to any card's actual width and height.
-const TORN_EDGE_PATH = "M0.015,0.025 C0.08,0.005 0.14,0.03 0.22,0.008 C0.3,0.02 0.37,0.002 0.46,0.018 " +
-  "C0.55,0.03 0.62,0.004 0.7,0.02 C0.78,0.03 0.86,0.006 0.985,0.018 " +
-  "C0.995,0.05 0.978,0.09 0.99,0.14 C1.0,0.2 0.975,0.26 0.992,0.33 " +
-  "C1.0,0.4 0.978,0.46 0.99,0.53 C1.0,0.6 0.976,0.66 0.99,0.72 " +
-  "C1.0,0.78 0.975,0.84 0.988,0.9 C0.995,0.94 0.97,0.965 0.985,0.985 " +
-  "C0.9,0.998 0.82,0.975 0.74,0.995 C0.66,1.0 0.58,0.978 0.5,0.996 " +
-  "C0.42,1.0 0.34,0.975 0.26,0.993 C0.18,1.0 0.1,0.978 0.02,0.99 " +
-  "C0.005,0.95 0.03,0.9 0.012,0.84 C0.0,0.78 0.028,0.72 0.01,0.66 " +
-  "C-0.002,0.6 0.026,0.54 0.008,0.48 C-0.004,0.42 0.024,0.36 0.006,0.3 " +
-  "C-0.003,0.24 0.022,0.18 0.009,0.12 C-0.002,0.08 0.02,0.05 0.015,0.025 Z";
 
 const Envelope = styled.article`
   ${glass}
@@ -62,11 +50,19 @@ const Envelope = styled.article`
       radial-gradient(ellipse 78% 72% at 50% 48%, transparent 60%, rgba(92, 56, 18, 0.5) 100%),
       linear-gradient(160deg, #e9cf92 0%, #d9b971 28%, #e7cf9a 52%, #c9a360 78%, #dcc081 100%);
     box-shadow: inset 0 0 2px rgba(255, 250, 235, 0.5);
-    clip-path: url(#letterTornEdge);
+    /* a genuinely burnt/torn edge: a raster frame (true alpha holes, soot staining baked in),
+       applied as a border-image so it tiles per-edge instead of stretching to the box's aspect
+       (which is what warped it into a blob when a single stretched mask was used instead). */
+    border-image-source: url(/ash/paper-frame.png);
+    border-image-slice: 95;
+    border-image-width: clamp(22px, 6vw, 34px);
+    border-image-repeat: stretch round;
+    border-style: solid;
+    border-width: clamp(22px, 6vw, 34px);
     color: #2b2010;
     isolation: isolate;
     margin: 0 1rem 1rem;
-    padding: clamp(1.6rem, 4.5vw, 2.6rem) clamp(1.6rem, 4.5vw, 2.6rem);
+    padding: clamp(0.5rem, 2vw, 1rem) clamp(0.7rem, 2.2vw, 1.2rem);
     position: relative;
   }
   .paper p { font-family: ${ink}; font-size: clamp(1.65rem, 4vw, 2rem); font-weight: 400; letter-spacing: 0.015em; line-height: 1.5; color: #134e32; margin: 0 0 0.45em; mix-blend-mode: multiply; text-shadow: 0 0 1px rgba(19, 78, 50, 0.35); white-space: pre-line; position: relative; }
@@ -134,13 +130,6 @@ export default function Letters({ focusId } = {}) {
 
   return (
     <>
-      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
-        <defs>
-          <clipPath id="letterTornEdge" clipPathUnits="objectBoundingBox">
-            <path d={TORN_EDGE_PATH} />
-          </clipPath>
-        </defs>
-      </svg>
       <Section >
           <Reveal>
             <Eyebrow>Letters</Eyebrow>
