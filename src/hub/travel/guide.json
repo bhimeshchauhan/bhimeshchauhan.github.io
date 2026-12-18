@@ -1,0 +1,19 @@
+{
+ "perDay": [
+  {"note":"You land late afternoon, so one easy dinner is enough.",
+   "eat":[{"slot":"Dinner","name":"Porto Bello","why":"Italian by the water, in the marina"},{"slot":"Or","name":"La Cevichería","why":"Seafood near the marina"}],
+   "extra":"Marina Vallarta has a flat 1.5 km boardwalk loop past the yachts. Easy after a long travel day."},
+  {"note":"A boat morning, then the beach and the Malecón.",
+   "eat":[{"slot":"Breakfast","name":"Fredy's Tucán","why":"Chilaquiles. Opens about 8:45, so check your tour time"},{"slot":"Lunch","name":"Langostinos","why":"On the beach, ceviche and live music"},{"slot":"Dinner","name":"La Palapa","why":"On the beach by the pier, best just before sunset"}],
+   "extra":"Walk the Malecón at golden hour. It is flat and lined with sculptures."},
+  {"note":"A walking day. Keep a rest after lunch.",
+   "eat":[{"slot":"Breakfast","name":"La Chilaquería","why":"All about chilaquiles. Closes around noon"},{"slot":"Lunch","name":"El Carboncito","why":"Locals' favourite tacos downtown"},{"slot":"Dinner","name":"La Capella","why":"Dressy, sunset views over the cathedral. Or Marisma for casual fish tacos"}],
+   "extra":"Ride between neighbourhoods. Old Town is hilly and cobbled."},
+  {"note":"A slow Christmas Eve by the water.",
+   "eat":[{"slot":"Breakfast","name":"Coco's Kitchen","why":"Eggs Benedict, pancakes, chilaquiles"},{"slot":"Lunch","name":"Daiquiri Dick's","why":"A Los Muertos Beach landmark"},{"slot":"Dinner","name":"Book tonight's table now","why":"Most places run set menus and fill up. See Christmas Eve in Suggestions"}],
+   "extra":"Pack for the early flight before dinner."},
+  {"note":"An early flight home.",
+   "eat":[],
+   "extra":"Skip big plans. Have your ride booked the night before."}
+ ]
+}

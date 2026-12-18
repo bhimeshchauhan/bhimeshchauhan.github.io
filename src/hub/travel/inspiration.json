@@ -1,0 +1,100 @@
+[
+ {
+  "id": "malecon-palms",
+  "src": "/ash/travel/malecon-palms.jpg",
+  "place": "Malecón",
+  "title": "The Malecón at golden hour",
+  "note": "the waterfront walk",
+  "by": "Another Believer",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Malec%C3%B3n,_Puerto_Vallarta,_February_2023.jpg",
+  "lat": 20.6073,
+  "lng": -105.2332
+ },
+ {
+  "id": "malecon-seahorse",
+  "src": "/ash/travel/malecon-seahorse.jpg",
+  "place": "Malecón",
+  "title": "The boy on the seahorse",
+  "note": "the Malecón sculptures",
+  "by": "Another Believer",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Boy_on_the_Seahorse,_Malec%C3%B3n,_Puerto_Vallarta,_2014.jpg",
+  "lat": 20.6078,
+  "lng": -105.2337
+ },
+ {
+  "id": "guadalupe-crown",
+  "src": "/ash/travel/guadalupe-crown.jpg",
+  "place": "Church of Our Lady of Guadalupe",
+  "title": "The crowned tower",
+  "note": "Our Lady of Guadalupe",
+  "by": "Feedmepaperr",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Our_Lady_of_Guadalupe_Church_in_Puerto_Vallarta.jpg",
+  "lat": 20.6097,
+  "lng": -105.2339
+ },
+ {
+  "id": "los-muertos-pier",
+  "src": "/ash/travel/los-muertos-pier.jpg",
+  "place": "Zona Romántica",
+  "title": "Los Muertos Pier",
+  "note": "Zona Romántica",
+  "by": "Renata Cabrera Rosas",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Muelle_de_la_Playa_de_los_Muertos_al_atardecer,_Puerto_Vallarta.jpg",
+  "lat": 20.5985,
+  "lng": -105.2395
+ },
+ {
+  "id": "marina",
+  "src": "/ash/travel/marina.jpg",
+  "place": "Marina Vallarta",
+  "title": "The marina",
+  "note": "Marina Vallarta",
+  "by": "KABAYEK",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Marina_vallarta_-_panoramio.jpg",
+  "lat": 20.6557,
+  "lng": -105.2468
+ },
+ {
+  "id": "sunset-rocks",
+  "src": "/ash/travel/sunset-rocks.jpg",
+  "place": "Sunset dinner",
+  "title": "Sun going down on the bay",
+  "note": "every evening",
+  "by": "Another Believer",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Puerto_Vallarta,_Mexico_-_March_2023_-_016.jpg"
+ },
+ {
+  "id": "sunset-surf",
+  "src": "/ash/travel/sunset-surf.jpg",
+  "place": "The Ocean",
+  "title": "Banderas Bay, last light",
+  "note": "the ocean day",
+  "by": "Another Believer",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Puerto_Vallarta,_Jalisco,_2025_-_151.jpg"
+ },
+ {
+  "id": "skull-mural",
+  "src": "/ash/travel/skull-mural.jpg",
+  "place": "The Colours of Mexico",
+  "title": "Colour on every wall",
+  "note": "the colours of Mexico",
+  "by": "Another Believer",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Puerto_Vallarta,_Jalisco,_2025_-_340.jpg"
+ }
+]

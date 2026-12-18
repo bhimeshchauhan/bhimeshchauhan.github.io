@@ -11,3 +11,9 @@ verify_jwt = false   # public on purpose, same trust level as the rest of /ash/ 
 
 [functions.mcp]
 verify_jwt = false   # public on purpose: read-only site content, protected by the limiter
+
+[functions.ash-travel-login]
+verify_jwt = false   # checks its own passcode (secret ASH_TRAVEL_PASSCODE); rate-limited
+
+[functions.ash-travel-inbox]
+verify_jwt = false   # called by a mail forwarder; checks its own secret key and a known booking code

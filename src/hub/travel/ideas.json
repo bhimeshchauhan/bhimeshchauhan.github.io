@@ -1,0 +1,36 @@
+[
+ {"match":"sunset|christmas eve","title":"Sunset dinner ideas",
+  "items":[
+   {"name":"La Palapa","why":"On the beach by the Los Muertos pier. Grab a table just before sunset."},
+   {"name":"Vitea Oceanfront Bistro","why":"Casual tables right on the Malecón."},
+   {"name":"La Capella","why":"Dressy and romantic, with sunset views over the cathedral and the Malecón."}],
+  "sources":[["Romantic restaurants","https://www.vallarta-adventures.com/en/blog/10-best-romantic-restaurants-in-puerto-vallarta"],["Malecón restaurants","https://www.vallarta-adventures.com/en/blog/best-restaurants-malecon-handpicked-by-local-foodies"]]},
+ {"match":"oceanfront lunch|beach lunch","title":"Lunch by the sea",
+  "items":[
+   {"name":"Langostinos","why":"Right on the beach, north of the pier. Ceviche and live music."},
+   {"name":"La Palapa","why":"A long-time beachfront favourite near the pier."},
+   {"name":"Daiquiri Dick's","why":"A Los Muertos Beach landmark, recently renovated."}],
+  "sources":[["Beach restaurants","https://www.vallarta-adventures.com/en/blog/puerto-vallarta-beach-restaurants"],["Fodor's: Langostinos","https://fodors.fodors.com/world/mexico-and-central-america/mexico/puerto-vallarta/restaurants/reviews/langostinos-200421"]]},
+ {"match":"relax|beach club|resort|swim|spa","title":"An easy afternoon",
+  "items":[
+   {"name":"Meliá Puerto Vallarta beach day","why":"Marina Vallarta Beach, swimming, and gentle activities if you want them."},
+   {"name":"Táu Beach Club","why":"A relaxing day pass with yoga and a massage. Info is from 2023, so confirm."},
+   {"name":"The Westin Playa Vallarta spa day","why":"Spa plus a day pass: massage, sauna, steam room, lounge."}],
+  "sources":[["Day-pass guide","https://visitpuertovallarta.com/blog/a-new-way-to-experience-puerto-vallarta-the-day-pass-guide"],["Day passes and spas","https://www.resortpass.com/s/mx/mx--jal/puerto-vallarta/hotel-day-passes?vibes=serene"]]},
+ {"match":"breakfast","title":"Breakfast ideas",
+  "items":[
+   {"name":"Fredy's Tucán","why":"Chilaquiles, a breakfast staple on Basilio Badillo."},
+   {"name":"La Chilaquería","why":"All about chilaquiles, near Olas Altas. Closes around noon."},
+   {"name":"Coco's Kitchen","why":"Eggs Benedict, pancakes, or chilaquiles."}],
+  "sources":[["Best breakfast in Puerto Vallarta","https://thenotsoinnocentsabroad.com/blog/wheres-the-best-breakfast-in-puerto-vallarta"]]},
+ {"match":"mexican lunch|lunch|dinner|taco","title":"Local favourites",
+  "items":[
+   {"name":"El Carboncito","why":"Locals call it the best tacos downtown."},
+   {"name":"Marisma Fish Taco","why":"Fish tacos on a side street in Zona Romántica."},
+   {"name":"Robles Birria Tacos","why":"Jalisco-style slow-cooked birria, in Old Town."}],
+  "sources":[["Best tacos","https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"]]},
+ {"match":"whale|catamaran","title":"Whale watching",
+  "items":[
+   {"name":"Vallarta Adventures","why":"Tours run about 2–4 hours. A catamaran is usually the steadier ride. Book ahead."}],
+  "sources":[["Whale-watching season","https://www.vallarta-adventures.com/tours/whale-watching"]]}
+]

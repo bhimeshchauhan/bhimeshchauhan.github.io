@@ -1,0 +1,275 @@
+[
+ {
+  "id": "before",
+  "label": "Before you go",
+  "pick": "Six things that save the most money and hassle.",
+  "items": [
+   {
+    "name": "Airport: walk straight past the desks",
+    "where": "",
+    "note": "After customs, people at \"info\" or \"survey\" desks are selling timeshares. Say nothing and keep walking to the official taxi stand."
+   },
+   {
+    "name": "Taxis aren't metered",
+    "where": "",
+    "note": "Agree the fare before you get in. Tipping a driver isn't expected."
+   },
+   {
+    "name": "Money",
+    "where": "",
+    "note": "Pesos or a card. Don't exchange at the airport. If you use an ATM, use one inside a bank."
+   },
+   {
+    "name": "Water",
+    "where": "",
+    "note": "Sources disagree on tap water, so stick to bottled or filtered."
+   },
+   {
+    "name": "Tipping",
+    "where": "",
+    "note": "Restaurants: about 10–15%."
+   },
+   {
+    "name": "Late nights",
+    "where": "",
+    "note": "Buses mostly stop around 10 PM. Take a taxi."
+   }
+  ],
+  "sources": [
+   [
+    "Puerto Vallarta travel tips",
+    "https://www.vallarta-adventures.com/en/blog/puerto-vallarta-travel-tips"
+   ],
+   [
+    "13 tips for first timers",
+    "https://letstraveltomexico.com/puerto-vallarta-travel-tips"
+   ],
+   [
+    "Scam guide",
+    "https://tabiji.ai/scams/puerto-vallarta/"
+   ]
+  ]
+ },
+ {
+  "id": "lookout",
+  "label": "Look out for",
+  "pick": "Mostly small hassles. Knowing them ahead of time takes the sting out.",
+  "items": [
+   {
+    "name": "Timeshare offers",
+    "where": "",
+    "note": "They show up at the airport, resorts and tour desks, and rarely say the word. \"No, gracias\" and keep going."
+   },
+   {
+    "name": "A changed taxi fare",
+    "where": "",
+    "note": "One traveller reports a driver breaking the agreed price at the end. Confirm it again, and have small bills."
+   },
+   {
+    "name": "A driver who wants to stop at an ATM",
+    "where": "",
+    "note": "Don't. Say no and ask to go straight to your hotel."
+   },
+   {
+    "name": "\"Helpful\" strangers at ATMs",
+    "where": "",
+    "note": "Decline help from anyone, especially someone very friendly."
+   },
+   {
+    "name": "Menus without prices",
+    "where": "",
+    "note": "Take a photo of the menu so the bill matches."
+   },
+   {
+    "name": "Beach vendors",
+    "where": "",
+    "note": "They approach often. A polite \"no gracias\" is enough."
+   }
+  ],
+  "sources": [
+   [
+    "Scam guide",
+    "https://tabiji.ai/scams/puerto-vallarta/"
+   ],
+   [
+    "Warnings and dangers",
+    "https://www.smartertravel.com/tips-puerto-vallarta-warnings-dangers-stay-safe/"
+   ],
+   [
+    "Mistakes tourists make in Mexico",
+    "https://thepointsguy.com/guide/mistakes-tourists-make-in-mexico"
+   ]
+  ]
+ },
+ {
+  "id": "two",
+  "label": "For two",
+  "pick": "A trip for the two of you: two good things a day, not four, with a long rest in the middle. The pace is what makes it a holiday for both of you.",
+  "items": [
+   {
+    "name": "Two big things a day",
+    "where": "",
+    "note": "Pick one morning plan and one evening plan, and treat the rest as bonus. A packed day is marked on its page."
+   },
+   {
+    "name": "Walk early, rest at midday",
+    "where": "",
+    "note": "The forecast has highs around 27–30°C. Do the walking before about 11, then lunch and a siesta in the shade or at the hotel, and head out again as it cools."
+   },
+   {
+    "name": "Streets and shoes",
+    "where": "Old Town and Zona Romántica",
+    "note": "Both are hilly with cobblestones and uneven pavement. Flat, grippy sandals or trainers beat slides. Between neighbourhoods, take a taxi or ride instead of walking back."
+   },
+   {
+    "name": "Taxis",
+    "where": "",
+    "note": "Ask the hotel to call one, or agree the fare before you get in."
+   },
+   {
+    "name": "The boat",
+    "where": "whale watching",
+    "note": "A catamaran is usually a steadier ride than a small speedboat. Ask the operator about boarding steps and seating, and take a seasickness remedy if either of you is prone."
+   },
+   {
+    "name": "Easy wins for both",
+    "where": "",
+    "note": "The Malecón is a flat waterfront walk with sculptures and sunset light, and a good long lunch near the water suits everyone."
+   },
+   {
+    "name": "Water, sun and shade",
+    "where": "",
+    "note": "Hats, sunscreen, a refillable bottle. Sit in the shade when you stop, especially in the middle of the day."
+   },
+   {
+    "name": "Early departure day",
+    "where": "",
+    "note": "Pack the night before and ask the hotel to book your ride in advance. Airlines usually advise about 3 hours before an international flight; check your airline's current guidance."
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "eat",
+  "label": "Eat",
+  "pick": "Chilaquiles for breakfast, tacos for lunch, one sit-down sunset dinner. Each day shows its own picks.",
+  "items": [
+   {
+    "name": "Fredy's Tucán",
+    "where": "Basilio Badillo, Zona Romántica",
+    "note": "A breakfast staple: chilaquiles, chile relleno, campesino. Listed open daily, about 8:45 AM to 2:45 PM."
+   },
+   {
+    "name": "La Chilaquería",
+    "where": "near Olas Altas, Zona Romántica",
+    "note": "Specialises in chilaquiles, with vegan versions. Listed Tue–Sun, 8:30 AM to noon."
+   },
+   {
+    "name": "El Carboncito",
+    "where": "downtown",
+    "note": "A Fodor's review says locals widely rate it the best taco place downtown. Sidewalk seating."
+   },
+   {
+    "name": "Marisma Fish Taco",
+    "where": "Zona Romántica, a side street",
+    "note": "Fish tacos that residents favour. Started as a cart in Zona Romántica."
+   },
+   {
+    "name": "Robles Birria Tacos",
+    "where": "Constitución, Old Town",
+    "note": "Jalisco-style slow-cooked birria."
+   },
+   {
+    "name": "La Palapa",
+    "where": "",
+    "note": "Beachfront dinner by the pier, best just before sunset."
+   }
+  ],
+  "sources": [
+   [
+    "Where’s the Best Breakfast in Puerto Vallarta?",
+    "https://thenotsoinnocentsabroad.com/blog/wheres-the-best-breakfast-in-puerto-vallarta"
+   ],
+   [
+    "Breakfast in Puerto Vallarta",
+    "https://takemetopuertovallarta.com/breakfast-in-puerto-vallarta"
+   ],
+   [
+    "La Chilaquería on HappyCow",
+    "https://www.happycow.net/reviews/la-chilaquería-puerto-vallarta-383530"
+   ],
+   [
+    "Where to find the best tacos in Puerto Vallarta (Mexico News Daily)",
+    "https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"
+   ]
+  ]
+ },
+ {
+  "id": "whales",
+  "label": "Whale watching",
+  "pick": "Yes, go for it on your whale-watching morning, and book now. The official season starts Dec 8, so December is the early season: fewer boats, sightings likely but never guaranteed.",
+  "items": [
+   {
+    "name": "Season",
+    "where": "Banderas Bay",
+    "note": "Vallarta Adventures lists Dec 8 to Mar 23. January to mid-February is the busiest stretch."
+   },
+   {
+    "name": "How long",
+    "where": "",
+    "note": "Tours run about 2 to 4 hours, from small speedboats to catamarans. Pick the one you're comfortable on."
+   },
+   {
+    "name": "Booking",
+    "where": "",
+    "note": "Tours fill up quickly in high season. Confirm the 2026–27 dates and what's included with the operator."
+   }
+  ],
+  "sources": [
+   [
+    "Vallarta Adventures: whale watching",
+    "https://www.vallarta-adventures.com/tours/whale-watching"
+   ],
+   [
+    "Whale watching in Puerto Vallarta: December – March (Vallarta Daily)",
+    "https://vallartadaily.com/whale-watching-in-puerto-vallarta"
+   ],
+   [
+    "Whale watching season in Puerto Vallarta (Hard Rock Hotel)",
+    "https://hotel.hardrock.com/all-inclusive/news/whale-watching-season-in-puerto-vallarta-when-to-go-and-where-to-stay/"
+   ]
+  ]
+ },
+ {
+  "id": "xmas",
+  "label": "Christmas Eve",
+  "pick": "Book your Christmas Eve dinner soon. Most places do a set menu on the night, and the ones that fill up are the popular ones.",
+  "items": [
+   {
+    "name": "Set menus are normal",
+    "where": "",
+    "note": "A local guide says reservations are strongly encouraged, and most restaurants run fixed menus that night."
+   },
+   {
+    "name": "Places that did Christmas Eve dinners in 2023–24",
+    "where": "",
+    "note": "Canto, La Tienda Grande, Daiquiri Dick's, A Mar y Sierra, Makal, La Ruta. These are last year's listings: confirm each is open and serving on Christmas Eve this year."
+   },
+   {
+    "name": "Hotel option",
+    "where": "",
+    "note": "The Westin has listed a Christmas Eve dinner in past years. Ask your hotel's front desk what they offer and whether they can book a table."
+   }
+  ],
+  "sources": [
+   [
+    "2024 Guide to Christmas Dining in Puerto Vallarta (Out & About PV)",
+    "https://outandaboutpv.com/2024-guide-to-christmas-dining-in-puerto-vallarta/"
+   ],
+   [
+    "Restaurants offer Christmas Eve and Christmas Day specials",
+    "https://outandaboutpv.com/puerto-vallarta-restaurants-offer-christmas-eve-and-christmas-day-specials/"
+   ]
+  ]
+ }
+]

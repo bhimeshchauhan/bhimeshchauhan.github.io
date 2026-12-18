@@ -17,3 +17,6 @@ static/vendor/
 
 # Ash's private art: shown in the local preview only, never committed (this repository is public)
 static/ash/private/
+
+# Ash travel: private trip data used by scripts/seed-trip.mjs (flights, hotel, emails). Never commit.
+supabase/private/

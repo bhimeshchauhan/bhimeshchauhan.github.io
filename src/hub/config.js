@@ -8,6 +8,7 @@ export const hubPath = (p = "") => `${HUB}${p}`;
 
 export const rooms = [
   { key: "career", path: "/career/", title: "Career", icon: "compass", art: "wanderer", blurb: "Programs, deadlines and a plan, one step at a time." },
+  { key: "travel", path: "/travel/", title: "Travel", icon: "compass", art: "wanderer", blurb: "Trips, photos and a story that writes itself as you go." },
   { key: "outdoors", path: "/outdoors/", title: "Outdoors", icon: "mountain", art: "cypress", blurb: "Trails, ski days and checklists." },
   { key: "practice", path: "/practice/", title: "Practice", icon: "brush", art: "bellows", blurb: "Violin, boxing, painting, skiing. Log it, watch it grow." },
   { key: "music", path: "/music/", title: "Music", icon: "note", art: "lilies", blurb: "A raga for this hour, and where to listen next." },
@@ -22,7 +23,7 @@ export const rooms = [
 
 // The top bar shows these few groups (with the rooms in a dropdown) instead of one long row of links.
 export const groups = [
-  { key: "grow", title: "Grow", rooms: ["career", "practice", "outdoors"] },
+  { key: "grow", title: "Grow", rooms: ["career", "practice", "outdoors", "travel"] },
   { key: "unwind", title: "Unwind", rooms: ["music", "watch", "gallery", "games", "studio"] },
   { key: "us", title: "Us", rooms: ["together", "sky", "notes"] }
 ];
@@ -37,6 +38,7 @@ export const themes = {
   gallery: { fx: "swirl", gold: "#e8c26b", gold2: "#f6e3a6", card: "34, 26, 20", ambient: "motes" },
   games: { fx: "prism", gold: "#ff8fcf", gold2: "#ffd0ea", card: "52, 16, 62", ambient: "confetti" },
   studio: { fx: "gild", gold: "#f4b6c8", gold2: "#fde0e8", card: "52, 22, 36", ambient: "sparkle" },
+  travel: { fx: "wind", gold: "#f0b56b", gold2: "#ffdcae", card: "36, 28, 20", ambient: "motes" },
   together: { fx: "drift", gold: "#ffc48a", gold2: "#ffe3c4", card: "52, 30, 22", ambient: "hearts" },
   sky: { fx: "twinkle", gold: "#b3b0ff", gold2: "#dedcff", card: "20, 16, 64", ambient: "shoot" },
   notes: { fx: "candle", gold: "#f0aec3", gold2: "#fbd9e3", card: "56, 14, 32", ambient: "petals" }
@@ -53,6 +55,7 @@ export const doorNotes = {
   gallery: "Look slow, my baby love. Pretty things for my pretty girl.",
   games: "Go play, Weenie. Be silly. Nobody's watching but me.",
   studio: "Make a mess, baby girl. Nobody is grading this one.",
+  travel: "Go see it, baby. I want every little detail when you are back.",
   together: "Where to next, jaan? Our map has so much space left.",
   sky: "The night we met is up there, baby. Go find it.",
   notes: "Every word in here is for you, my little Pooh."
