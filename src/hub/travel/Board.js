@@ -71,7 +71,10 @@ const Wrap = styled.div`
   .jump a:hover { background: #f6e3a6; color: #3a2a12; }
   .sechead { font-family: ${display}; font-size: 1.9rem; margin: 2.2rem 0 1.2rem; scroll-margin-top: 5.5rem; }
   #essentials, #photos, #ideas { scroll-margin-top: 5.5rem; }
-  .ideas summary { cursor: pointer; font-family: ${hand}; font-size: 1.6rem; margin: 0 0 1rem; }
+  .ideas summary { background: rgba(14,10,6,.7); border: 1px solid rgba(246,227,166,.4); border-radius: 999px; cursor: pointer; display: inline-block; font: 500 .9rem 'DM Sans', sans-serif; list-style: none; margin: 0 0 1rem; padding: .5rem 1.1rem; }
+  .ideas summary::-webkit-details-marker { display: none; }
+  .ideas summary::after { content: ' ⌄'; }
+  .ideas[open] summary::after { content: ' ⌃'; }
   .inspo { background: #2a2118 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .7 0 0 0 0 .4 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); border-radius: 4px; box-shadow: inset 0 0 40px rgba(0,0,0,.55), 0 16px 40px rgba(0,0,0,.45); margin: 0 0 2.4rem; padding: 1.4rem 1rem 1.6rem; }
   .inspo h3 { font-family: ${hand}; font-size: 1.8rem; margin: 0 0 .2rem 1rem; }
   .inspo .sub { font-size: .8rem; margin: 0 0 1.4rem 1rem; opacity: .7; }
@@ -176,7 +179,7 @@ const hm = (l) => { const h = +l.slice(11, 13); return `${h % 12 || 12}:${l.slic
 const span = (a, b) => (a.slice(0, 7) === b.slice(0, 7) ? `${md(a)}–${+b.slice(8)}` : `${md(a)} – ${md(b)}`) + `, ${b.slice(0, 4)}`;
 // pacing for a mother and daughter: tips come only from this day's own plan and forecast
 const pace = (list, dw) => {
-  const out = [], live = list.filter((a) => a.status !== "skipped" && !/pack|early night|journey home/i.test(a.title)), moves = live.filter((a) => a.kind !== "food" && a.kind !== "indoor" || a.lat != null).length;
+  const out = [], live = list.filter((a) => a.status !== "skipped" && !/pack|early night|journey home/i.test(a.title)), moves = live.filter((a) => a.kind === "outdoor").length; // only real outdoor stops count towards the heat tip, not flights or transfers
   if (live.length >= 7) out.push({ id: "full", text: `A full day: ${live.length} stops. Mark one or two as "if we feel like it" and keep a proper rest after lunch, so there's energy left for the evening.` });
   if (dw && dw.hi >= 27 && moves >= 3) out.push({ id: "heat", text: `Up to ${Math.round(dw.hi)}° today. Do the walking in the morning and again near sunset; shade and a siesta in between.` });
   return out;
@@ -323,7 +326,7 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
         return (
           <section className={`page${d.day === today ? " istoday" : ""}`} id={`day-${d.day}`} key={d.id} data-day={d.id} ref={(el) => el && ioDays.current && ioDays.current.observe(el)}>
             <span className="tape" />
-            <div className="dh"><span className="n">{md(d.day).replace(/^\w+ /, "")}</span><span className="w">{wd(d.day)} · {md(d.day).split(" ")[0]}</span><span className="t">{d.title}</span><span className={`badge ${d.day === today ? "now" : ""}`}>{tag(d.day)}</span>
+            <div className="dh"><span className="n">{md(d.day).replace(/^\w+ /, "")}</span><span className="w">{wd(d.day)} · {md(d.day).split(" ")[0]}</span><span className="t">{d.title}</span>{d.day <= tomorrow || (focus && d.id === focus.id) ? <span className={`badge ${d.day === today ? "now" : ""}`}>{tag(d.day)}</span> : null}
               {dw ? <span className="wx">{Math.round(dw.lo)}–{Math.round(dw.hi)}°C · rain {dw.rain}%</span> : null}</div>
             {/puerto vallarta/i.test(trip.destination || "") && GUIDE.perDay[days.findIndex((x) => x.id === d.id)] ? (() => { const g = GUIDE.perDay[days.findIndex((x) => x.id === d.id)]; return (
               <div className="eatday">

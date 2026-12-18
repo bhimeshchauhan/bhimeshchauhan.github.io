@@ -138,17 +138,17 @@ function Plans({ trip, isOwner }) {
   const [mem, setMem] = useState([]);
   useEffect(() => { if (isOwner) supa().from("travel_trip_members").select("*").eq("trip_id", trip.id).then(({ data }) => setMem(data || [])); }, [trip, isOwner]);
   const toggle = async (m, k) => { const v = !m[k]; setMem(mem.map((x) => (x.user_id === m.user_id ? { ...x, [k]: v } : x))); await supa().from("travel_trip_members").update({ [k]: v }).eq("trip_id", trip.id).eq("user_id", m.user_id); };
-  if (!isOwner) return null;
+  const guests = mem.filter((m) => m.role === "viewer");
+  if (!isOwner || !guests.length) return null; // nobody to share with yet: nothing to show
   return (
-    <div>
+    <details style={{ marginTop: "2rem" }}><summary className="tv-note" style={{ cursor: "pointer" }}>Who can see what</summary>
       <p className="tv-wx">The itinerary is visible to everyone on the trip. Everything else stays hidden until you switch it on.</p>
-      {mem.filter((m) => m.role === "viewer").map((m, i) => (
+      {guests.map((m, i) => (
         <fieldset key={m.user_id} style={{ border: 0, padding: 0 }}><legend className="tv-note">Guest {i + 1}</legend>
           {[["can_see_photos", "Photos and videos"], ["can_see_locations", "Where photos were taken"], ["can_see_reservations", "Flights, hotel and boarding passes"]].map(([k, l]) => (
             <label key={k} style={{ display: "block", margin: ".3rem 0" }}><input type="checkbox" checked={!!m[k]} onChange={() => toggle(m, k)} /> {l}</label>))}
         </fieldset>))}
-      {!mem.some((m) => m.role === "viewer") ? <p className="tv-wx">No guests have been added.</p> : null}
-    </div>
+    </details>
   );
 }
 
@@ -171,7 +171,7 @@ function Trip({ trip, session, onBack, onMap }) {
       <div style={{ height: "1rem" }} />
       {err ? <p className="tv-err" role="alert">{err}</p> : null}
       <Board trip={trip} userId={session.user.id} days={days} acts={acts} setActs={setActs} photos={photos} setPhotos={setPhotos} canEdit={canEdit} isOwner={role === "owner"} onMap={onMap} top={<><Zone><Wallet trip={trip} days={days} userId={session.user.id} canEdit={canEdit} /><div className="side"><Suggestions trip={trip} days={days} /></div></Zone><Events trip={trip} /></>} />
-      {role === "owner" ? <details style={{ marginTop: "2rem" }}><summary className="tv-note" style={{ cursor: "pointer" }}>Who can see what</summary><Plans trip={trip} isOwner /></details> : null}
+      <Plans trip={trip} isOwner={role === "owner"} />
     </div>
   );
 }
