@@ -206,7 +206,7 @@ function Reel({ playing, onStop, children }) {
   return <div className="reel" ref={el} onWheel={onStop} onTouchStart={onStop} onPointerDown={onStop}>{children}</div>;
 }
 
-export default function Board({ trip, userId, days, acts, setActs, photos, setPhotos, canEdit, isOwner, onMap, top }) {
+export default function Board({ trip, userId, days, acts, setActs, photos, setPhotos, canEdit, isOwner, onMap, top, after }) {
   const [cover, setCoverState] = useState(trip.cover || "inspo:sunset-rocks");
   const [urls, setUrls] = useState({}), [queue, setQueue] = useState([]), [over, setOver] = useState(false), [wx, setWx] = useState(null), [look, setLook] = useState(null), [find, setFind] = useState({ day: null, q: "", hits: [], busy: false, none: false }), [pubs, setPubs] = useState({}), [notes, setNotes] = useState({}), [seen, setSeen] = useState(() => new Set()), [playing, setPlaying] = useState(null), [openStop, setOpenStop] = useState(null), [bg, setBg] = useState("map"), [toast, setToast] = useState(null), tt = useRef();
   const say = (msg, undo) => { clearTimeout(tt.current); setToast({ msg, undo }); tt.current = setTimeout(() => setToast(null), 7000); };
@@ -420,12 +420,15 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
           </a>);
       })()}
       <nav className="jump" aria-label="Jump to">
-        {focus ? <a href={`#day-${focus.day}`}>{tag(focus.day)}</a> : null}<a href="#essentials">Essentials</a><a href="#events">What's on</a><a href="#photos">Photos</a><a href="#days">Day by day</a><a href="#ideas">Ideas</a>
+        {focus ? <a href={`#day-${focus.day}`}>{tag(focus.day)}</a> : null}<a href="#essentials">Essentials</a><a href="#days">Day by day</a><a href="#photos">Photos</a><a href="#events">Suggested events</a><a href="#ideas">Ideas</a>
         {slideItems.length > 1 ? <span className="bgsw" role="group" aria-label="Backdrop"><button aria-pressed={bg === "map"} onClick={() => chooseBg("map")}>Map</button><button aria-pressed={bg === "pictures"} onClick={() => chooseBg("pictures")}>Pictures</button></span> : null}
       </nav>
       {top}
 
 
+      <h2 id="days" className="sechead">Day by day</h2>
+      {liveDays.map(dayView)}
+      {pastDays.length ? (liveDays.length ? <details className="earlier"><summary>Earlier days ({pastDays.length})</summary>{pastDays.map(dayView)}</details> : pastDays.map(dayView)) : null}
       <section id="photos" className={`roll drop ${over ? "over" : ""}`} aria-label="Camera roll" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); canEdit && add(e.dataTransfer.files); }}>
         <div className="head"><h3>Camera roll</h3>{canEdit ? <button className="mb-btn" onClick={() => openPicker(null)}>+ Add photos</button> : null}</div>
         {queue.length ? <div className="q" aria-live="polite">{queue.map((q) => <div key={q.id} style={{ display: "flex", gap: ".6rem", alignItems: "center" }}><span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.file.name}</span>{q.state === "working" || q.state === "queued" ? <progress value={q.p} max="1" style={{ width: 90 }} /> : null}<span>{{ done: "Added", dup: "Already here", queued: "Waiting", working: "Uploading", error: q.err }[q.state]}</span>{q.state === "error" ? <button className="mb-link" onClick={() => run(q)}>Retry</button> : null}</div>)}</div> : null}
@@ -439,9 +442,7 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
           </div>); })}</div> : <p className="empty">{photos.length ? "Every photo has found its place." : "Your story is slowly taking shape. Add a photo whenever you like."}</p>}
       </section>
 
-      <h2 id="days" className="sechead">Day by day</h2>
-      {liveDays.map(dayView)}
-      {pastDays.length ? (liveDays.length ? <details className="earlier"><summary>Earlier days ({pastDays.length})</summary>{pastDays.map(dayView)}</details> : pastDays.map(dayView)) : null}
+      {after}
       <details id="ideas" className="ideas"><summary>Ideas board: places I'd love you to see</summary>
       <section className="inspo" aria-label="Places to see">
         <p className="sub">A sample board to start with. Tap a print for the full picture. {isOwner ? "Tap “Make cover” to put one on the front." : ""}</p>

@@ -288,7 +288,9 @@ export default function Polish() {
     };
   }, [x, y, scale]);
 
-  const show = typeof window !== "undefined" && fine() && !calm();
+  // decided after mount: the server has no mouse, so rendering this on the first client pass would not match the server HTML
+  const [show, setShow] = useState(false);
+  useEffect(() => { setShow(fine() && !calm()); }, []);
   return (
     <>
       <Grain aria-hidden="true" />

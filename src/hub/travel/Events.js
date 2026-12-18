@@ -55,9 +55,9 @@ export default function Events({ trip }) {
       </div>
     </div>); };
   return (
-    <S id="events" aria-label="What's on">
-      <h3>What's on</h3>
-      <p className="sub">Local events during your trip. "Check first" means the date or time isn't confirmed. Prices and tickets are the seller's, so nothing is booked for you.</p>
+    <S id="events" aria-label="Suggested events">
+      <h3>Suggested events</h3>
+      <p className="sub">Ideas for evenings, if you feel like it. "Check first" means the date or time isn't confirmed. Prices and tickets are the seller's, so nothing is booked for you.</p>
       {groups.map(([h, evs]) => <div className="day" key={h}><h4>{h}</h4>{evs.map(card)}</div>)}
     </S>
   );
