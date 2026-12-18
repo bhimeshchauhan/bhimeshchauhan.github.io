@@ -47,3 +47,6 @@ The airline gives no way for a website to fetch a boarding pass, so this starts 
 3. Give it an email address that POSTs to that URL. Options: Postmark Inbound (its JSON is understood as-is), Mailgun Routes, or a Cloudflare Email Worker that posts `{ subject, text, from, attachments: [{ name, type, content(base64) }] }`. Gmail has to confirm the forwarding address first; the confirmation mail will reach the provider's log, not this function (it has no booking code, so it is ignored).
 4. In the Gmail that receives the airline's mail, add a filter (from the airline's domain, subject has "boarding") that forwards to that address.
 Limits: Apple Wallet `.pkpass` files and emails that only contain a link (no PDF/image) are not stored; the Wallet then still shows "add it yourself". Never put the key in the repo.
+
+## Filing a boarding pass by hand (no mail forwarding needed)
+`node scripts/add-document.mjs <file.pdf|png|jpg> --flight WS123` files a pass under that flight in the Wallet (private bucket + `travel_documents`); running it twice with the same file does nothing. Needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the environment. Phones then save it offline the next time the page is open with signal.
