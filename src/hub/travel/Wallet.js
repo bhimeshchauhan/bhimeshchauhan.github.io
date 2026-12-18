@@ -51,6 +51,7 @@ const W = styled.section`
   .btn { background: #3a2a12; border: 0; border-radius: 999px; color: #f4ecd8; cursor: pointer; font: 600 .8rem ${sans}; padding: .45rem .95rem; text-decoration: none; }
   .btn.alt { background: none; border: 1.5px solid #3a2a12; color: #3a2a12; }
   .btn:disabled { opacity: .5; }
+  .donebox { margin-top: 1.2rem; } .donebox summary { cursor: pointer; font: 700 .7rem ${sans}; letter-spacing: .16em; opacity: .65; text-transform: uppercase; } .donebox[open] summary { margin-bottom: .4rem; }
   .stay { background: #fffdf8; border-radius: 6px; box-shadow: 0 3px 10px rgba(58,42,18,.2); padding: .9rem 1rem; }
   .stay .nm { font-family: ${display}; font-size: 1.25rem; }
   .stay .when { font-size: .85rem; margin: .2rem 0 .5rem; opacity: .75; }
@@ -107,6 +108,11 @@ export default function Wallet({ trip, days, userId, canEdit }) {
   const today = todayISO(), n = diff(trip.start_date, today), dayNo = diff(today, trip.start_date) + 1, total = diff(trip.end_date, trip.start_date) + 1;
   const events = [...flights.map((f) => ({ date: f.details.date, t: mins(f.details.dep), text: `${f.details.flight} ${f.details.from} to ${f.details.to}, ${f.details.dep}` })), ...(stay ? [{ date: stay.details.checkin, t: 900, text: `Check in at ${stay.title}` }, { date: stay.details.checkout, t: 600, text: `Check out of ${stay.title}` }] : [])].filter((e) => e.date >= today).sort((a, b) => (a.date + (1000 + a.t)).localeCompare(b.date + (1000 + b.t)));
   const next = events[0];
+  // a flight is done once its day has passed, or (same day) a couple of hours after it lands; the nearest one comes first
+  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  const isDone = (f) => f.details.date < today || (f.details.date === today && nowMin > mins(f.details.arr) + 120);
+  const upcoming = flights.filter((f) => !isDone(f)), past = flights.filter(isDone).reverse();
+  const stayPast = !!stay && stay.details.checkout < today, staying = !!stay && !stayPast && stay.details.checkin <= today;
 
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); say("Copied"); } catch (e) { say("Couldn't copy. Press and hold to select it."); } };
   const upload = async (files, flight) => {
@@ -138,16 +144,7 @@ export default function Wallet({ trip, days, userId, canEdit }) {
   const remove = async (d) => { if (!window.confirm("Remove this document?")) return; await supa().storage.from(BUCKET).remove([d.storage_path]); await supa().from("travel_documents").delete().eq("id", d.id); try { await (await caches.open(CK)).delete(`/__wallet/${d.id}`); } catch (e) { /* none */ } setDocs((x) => x.filter((y) => y.id !== d.id)); };
 
   const maps = stay ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stay.details.address || stay.title)}` : null;
-  if (res === null) return <W id="essentials"><div className="sheet"><h3>Flights & hotel</h3><p className="note">One moment…</p></div></W>;
-  return (
-    <W id="essentials" aria-label="Trip essentials">
-      <div className="sheet">
-        <h3>Flights & hotel</h3>
-        {stale ? <p className="note">No connection. Showing the copy saved on this phone ({new Date(stale).toLocaleString()}).</p> : null}
-
-        {!res.length ? <p className="note">No flights or hotel are shared with you on this trip.</p> : null}
-        {flights.length ? <h4>Flights</h4> : null}
-        {flights.map((f) => { const x = f.details, mine = docs.filter((d) => d.reservation_id === f.id); return (
+  const ticketOf = (f) => { const x = f.details, mine = docs.filter((d) => d.reservation_id === f.id); return (
           <div className="ticket" key={f.id}>
             <div className="main">
               <div className="route">{CODE[x.from] || x.from}<i>✈</i>{CODE[x.to] || x.to}</div>
@@ -166,14 +163,8 @@ export default function Wallet({ trip, days, userId, canEdit }) {
               )) : <div className="nopass"><b>Boarding pass</b>It will show up here by itself after check-in. The airline emails it, and the trip inbox files it under this flight.</div>}
               {canEdit ? <button className="manual" disabled={busy === f.id} onClick={() => { target.current = f; pick.current.click(); }}>{busy === f.id ? "Saving…" : "Have it already? Add it yourself"}</button> : null}
             </div>
-          </div>); })}
-        {docs.filter((d) => !d.reservation_id).length ? <><h4>Other documents</h4>{docs.filter((d) => !d.reservation_id).map((d) => <div className="row" key={d.id} style={{ display: "flex", gap: ".6rem", alignItems: "center", flexWrap: "wrap", margin: ".4rem 0" }}><b>{d.title}</b><button className="btn" onClick={() => open(d)}>Open</button><button className="btn alt" onClick={() => saveOffline(d)} disabled={off[d.id]}>{off[d.id] ? "Saved offline ✓" : "Save offline"}</button></div>)}</> : null}
-        {checkin ? <>
-          <div className="acts"><a className="btn" href={checkin.details.url} target="_blank" rel="noreferrer">Check in online ↗</a></div>
-          {checkin.details.qr ? <div className="qr"><img src={checkin.details.qr} alt="QR code that opens the airline check-in page" /><p className="note" style={{ margin: 0 }}>Scan from another device to open check-in. It is only a link to the check-in page, not a boarding pass. You'll need the booking code and surname.</p></div> : null}
-        </> : null}
-
-        {stay ? <><h4>Where you're staying</h4>
+          </div>); };
+  const stayCard = stay ? <><h4>Where you're staying</h4>
           <div className="stay">
             <div className="nm">{stay.title}</div>
             <div className="when">{long(stay.details.checkin)} to {long(stay.details.checkout)} · {diff(stay.details.checkout, stay.details.checkin)} nights</div>
@@ -185,7 +176,27 @@ export default function Wallet({ trip, days, userId, canEdit }) {
             </div>
             {stay.details.Expedia ? <p className="meta" style={{ margin: ".7rem 0 0" }}><b>Expedia:</b> <button className="code" style={{ fontSize: ".9rem" }} onClick={() => copy(stay.details.Expedia)}>{stay.details.Expedia}</button></p> : null}
             
-          </div></> : null}
+          </div></> : null;
+  if (res === null) return <W id="essentials"><div className="sheet"><h3>Flights & hotel</h3><p className="note">One moment…</p></div></W>;
+  return (
+    <W id="essentials" aria-label="Trip essentials">
+      <div className="sheet">
+        <h3>Flights & hotel</h3>
+        {stale ? <p className="note">No connection. Showing the copy saved on this phone ({new Date(stale).toLocaleString()}).</p> : null}
+
+        {!res.length ? <p className="note">No flights or hotel are shared with you on this trip.</p> : null}
+        {flights.length ? <h4>Flights</h4> : null}
+        {upcoming.length ? <h4>Flights</h4> : null}
+        {docs.filter((d) => !d.reservation_id).length ? <><h4>Other documents</h4>{docs.filter((d) => !d.reservation_id).map((d) => <div className="row" key={d.id} style={{ display: "flex", gap: ".6rem", alignItems: "center", flexWrap: "wrap", margin: ".4rem 0" }}><b>{d.title}</b><button className="btn" onClick={() => open(d)}>Open</button><button className="btn alt" onClick={() => saveOffline(d)} disabled={off[d.id]}>{off[d.id] ? "Saved offline ✓" : "Save offline"}</button></div>)}</> : null}
+        {checkin && upcoming.length ? <>
+          <div className="acts"><a className="btn" href={checkin.details.url} target="_blank" rel="noreferrer">Check in online ↗</a></div>
+          {checkin.details.qr ? <div className="qr"><img src={checkin.details.qr} alt="QR code that opens the airline check-in page" /><p className="note" style={{ margin: 0 }}>Scan from another device to open check-in. It is only a link to the check-in page, not a boarding pass. You'll need the booking code and surname.</p></div> : null}
+        </> : null}
+
+        {staying ? stayCard : null}
+        {upcoming.map(ticketOf)}
+        {stay && !stayPast && !staying ? stayCard : null}
+        {past.length || stayPast ? <details className="donebox"><summary>Done ({past.length + (stayPast ? 1 : 0)})</summary>{past.map(ticketOf)}{stayPast ? stayCard : null}</details> : null}
         {itin?.details.travellers ? <p className="meta" style={{ marginTop: "1rem" }}><b>Travelling:</b> {itin.details.travellers}</p> : null}
       </div>
       <input ref={pick} type="file" accept="image/*,application/pdf" hidden onChange={(e) => { upload(e.target.files, target.current); e.target.value = ""; }} />

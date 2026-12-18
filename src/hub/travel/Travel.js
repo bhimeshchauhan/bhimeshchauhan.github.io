@@ -187,7 +187,8 @@ export default function Travel() {
     if (!hasConfig()) return setSession(null);
     const sb = supa();
     sb.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
+    // the sign-in is kept on this device until the browser's site data is cleared; ask the browser not to evict it under storage pressure
+    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => { setSession(s); if (s) { try { navigator.storage?.persist?.(); } catch (e) { /* best effort */ } } });
     return () => sub.subscription.unsubscribe();
   }, []);
   useEffect(() => { if (session) load(); else setTrips(null); }, [session, load]);
