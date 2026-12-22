@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { hand, display, sans } from "../ui";
 import INSPO from "./inspiration.json";
 import { supa } from "./supa";
+import { ShareBtn } from "./share";
 
 // "What's on": local events during the trip, by date. They live in the private trip data (flagged event:true), not in the repo.
 // Photos are area photos from the sourced sample set, not event posters. A "Check first" tag means the date or time is not confirmed.
@@ -13,6 +14,7 @@ const S = styled.section`
   .day { background: #f4ecd8; border-radius: 4px; box-shadow: 0 14px 36px rgba(0,0,0,.35); color: #3a2a12; margin: 0 0 1rem; padding: .9rem 1.1rem 1rem; font-family: ${sans}; }
   .day h4 { font: 700 .7rem ${sans}; letter-spacing: .16em; margin: 0 0 .6rem; opacity: .65; text-transform: uppercase; }
   .ev { align-items: flex-start; border-top: 1px dashed rgba(58,42,18,.25); display: grid; gap: .9rem; grid-template-columns: 92px minmax(0, 1fr); padding: .8rem 0; }
+  .ev { scroll-margin-top: 6.5rem; }
   .ev:first-of-type { border-top: 0; }
   .ev .ph { aspect-ratio: 1; background: #d9d2c0 center/cover; border-radius: 3px; }
   .ev b { font-family: ${display}; font-size: 1.15rem; }
@@ -44,12 +46,13 @@ export default function Events({ trip }) {
   }, [list, trip]);
   if (!groups.length) return null;
   const card = (r, i) => { const d = r.details, ph = INSPO.find((x) => x.id === d.photo); return (
-    <div className="ev" key={r.id + i}>
+    <div className="ev" id={`event-${r.id}`} key={r.id + i}>
       <div className="ph" role="img" aria-label="" style={ph ? { backgroundImage: `url(${ph.src})` } : null} />
       <div>
         <b>{d.title || r.title}</b><span className={`tag ${d.status === "confirmed" ? "ok" : "check"}`}>{d.status === "confirmed" ? "Confirmed" : "Check first"}</span>
         <div className="when">{r.span ? `${r.span} · ` : ""}{d.time}{d.where ? ` · ${d.where}` : ""}</div>
         <p><span className="price">{d.price}</span>{d.note}</p>
+        <div style={{ margin: ".3rem 0" }}><ShareBtn trip={trip} id={`event-${r.id}`} title={d.title || r.title} /></div>
         {d.url ? <a className="go" href={d.url} target="_blank" rel="noreferrer">{d.label || "Details"} ↗</a> : null}
         {ph ? <div className="credit">Area photo: {ph.by}, {ph.license}</div> : null}
       </div>

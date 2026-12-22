@@ -194,8 +194,15 @@ export default function Travel() {
   }, []);
   useEffect(() => { if (session) load(); else setTrips(null); }, [session, load]);
   const shown = useMemo(() => (trips || []).filter((x) => filter === "all" || (filter === "together" ? x.together : !x.together)), [trips, filter]);
-  const openTrip = useCallback((tr) => { setTripMap(null); setOpen(tr); window.scrollTo({ top: 0 }); }, []);
-  const back = () => { setOpen(null); setTripMap(null); };
+  const openTrip = useCallback((tr) => { try { window.history.replaceState(null, "", `#${tr.slug}`); } catch (e) { /* no history */ } setTripMap(null); setOpen(tr); window.scrollTo({ top: 0 }); }, []);
+  const back = () => { try { window.history.replaceState(null, "", window.location.pathname); } catch (e) { /* no history */ } setOpen(null); setTripMap(null); };
+  // a shared link (#trip-slug/...) opens that trip as soon as the trips are loaded
+  useEffect(() => {
+    if (!trips) return undefined;
+    const run = () => { const slug = (window.location.hash || "").slice(1).split("/")[0], t = slug && trips.find((x) => x.slug === slug); if (t) setOpen((o) => (o && o.id === t.id ? o : t)); };
+    run(); window.addEventListener("hashchange", run); // also when a link is opened while the page is already showing
+    return () => window.removeEventListener("hashchange", run);
+  }, [trips]);
 
   if (!hasConfig()) return <Page><Section><Wrap><p className="tv-note">The travel journal needs GATSBY_SUPABASE_URL and GATSBY_SUPABASE_ANON_KEY. See docs/ash-travel.md.</p></Wrap></Section></Page>;
   if (session === undefined) return <Page><Section><div style={{ minHeight: "40vh" }} aria-busy="true" /></Section></Page>;

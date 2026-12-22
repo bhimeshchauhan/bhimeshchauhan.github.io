@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { hand, display, sans } from "../ui";
 import FOODS from "./foods.json";
+import { ShareBtn } from "./share";
 
 // A checklist of dishes to try. Ticks are remembered on this device only. "Try it at" names come from the sourced restaurant research.
 const S = styled.section`
@@ -9,16 +10,21 @@ const S = styled.section`
   h3 { font-family: ${hand}; font-size: 1.9rem; margin: 0 0 .2rem; }
   .sub { font-size: .8rem; margin: 0 0 1rem; opacity: .75; }
   .grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  .f { background: #f4ecd8; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.3); color: #3a2a12; display: grid; font-family: ${sans}; gap: .2rem .7rem; grid-template-columns: 30px 1fr; padding: .8rem .9rem; }
+  .f { background: #f4ecd8; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.3); color: #3a2a12; display: grid; font-family: ${sans}; gap: .2rem .7rem; grid-template-columns: 30px minmax(0, 1fr); min-width: 0; padding: .8rem .9rem; }
+  .f .ph { aspect-ratio: 4 / 3; background: #d9d2c0; border-radius: 4px 4px 0 0; grid-column: 1 / -1; grid-row: 1; margin: -.8rem -.9rem .35rem; overflow: hidden; width: calc(100% + 1.8rem); }
+  .f .ph img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .f .cr { font-size: .62rem; grid-column: 1 / -1; grid-row: 5; opacity: .55; }
+  .f .cr a { color: inherit; }
+  .f { scroll-margin-top: 6.5rem; }
   .f.done { opacity: .6; }
   .f.done b { text-decoration: line-through; }
-  .tick { background: none; border: 2px solid #3a2a12; border-radius: 50%; cursor: pointer; grid-row: 1 / span 3; height: 28px; margin-top: .1rem; position: relative; width: 28px; }
+  .tick { background: none; border: 2px solid #3a2a12; border-radius: 50%; cursor: pointer; grid-row: 2 / span 3; height: 28px; margin-top: .1rem; position: relative; width: 28px; }
   .tick[aria-checked="true"] { background: #3a2a12; }
   .tick[aria-checked="true"]::after { border: solid #f4ecd8; border-width: 0 3px 3px 0; content: ""; height: 11px; left: 8px; position: absolute; top: 4px; transform: rotate(45deg); width: 6px; }
   .f b { font-family: ${display}; font-size: 1.1rem; }
   .f p { font-size: .84rem; line-height: 1.45; margin: 0; opacity: .88; }
   .f .try { font-size: .78rem; }
-  .f .try a { color: #7a4f0e; font-weight: 600; margin-right: .6rem; white-space: nowrap; }
+  .f .try a { color: #7a4f0e; font-weight: 600; margin-right: .6rem; }
   .count { font-family: ${hand}; font-size: 1.2rem; margin: 0 0 .6rem; opacity: .85; }
 `;
 
@@ -35,11 +41,14 @@ export default function Foods({ trip }) {
       <p className="count">{n} of {FOODS.length} tried</p>
       <div className="grid">
         {FOODS.map((f) => (
-          <div key={f.id} className={`f ${done[f.id] ? "done" : ""}`}>
+          <div key={f.id} id={`food-${f.id}`} className={`f ${done[f.id] ? "done" : ""}`}>
+            {f.photo ? <div className="ph"><img src={f.photo.src} alt={f.name} loading="lazy" /></div> : null}
             <button className="tick" role="checkbox" aria-checked={!!done[f.id]} aria-label={`${f.name}: tried it`} onClick={() => flip(f.id)} />
             <b>{f.name}</b>
             <p>{f.what}</p>
             {f.where.length ? <div className="try">Try it at: {f.where.map((w) => <a key={w} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${w} ${city}`)}`} target="_blank" rel="noreferrer">{w} ↗</a>)}</div> : <div className="try" style={{ opacity: .6 }}>Most local restaurants and stalls</div>}
+          <div className="cr" style={{ opacity: 1 }}><ShareBtn trip={trip} id={`food-${f.id}`} title={f.name} /></div>
+            {f.photo ? <div className="cr">Photo: {f.photo.by}, <a href={f.photo.licenseUrl} target="_blank" rel="noreferrer">{f.photo.license}</a> · <a href={f.photo.page} target="_blank" rel="noreferrer">source</a></div> : null}
           </div>))}
       </div>
     </S>

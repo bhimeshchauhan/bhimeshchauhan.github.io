@@ -10,6 +10,7 @@ import { loveNote } from "./loveNotes";
 import IDEAS from "./ideas.json";
 import Slides from "./Slides";
 import GUIDE from "./guide.json";
+import { ShareBtn } from "./share";
 import { accepted, readMeta, fingerprint, thumbnail, savePhoto, likelyActivity, MAX_BYTES } from "./media";
 
 // The trip as a moodboard: a camera-roll strip on top, then one scrapbook page per day.
@@ -57,6 +58,9 @@ const Wrap = styled.div`
   .eatday .pk span { display: block; font-size: .78rem; line-height: 1.35; opacity: .8; }
   .eatday .pk i { color: #7a4f0e; font-size: .74rem; font-style: normal; }
   .eatday .extra { font-size: .85rem; margin: .7rem 0 0; opacity: .85; }
+  .place { scroll-margin-top: 6.5rem; }
+  .flash { animation: flashIn 2.2s ease; }
+  @keyframes flashIn { 0%, 60% { box-shadow: 0 0 0 4px #f6e3a6, 0 0 30px 6px rgba(246,227,166,.6); } 100% { box-shadow: 0 0 0 0 rgba(246,227,166,0); } }
   .badge { background: rgba(58,42,18,.12); border-radius: 999px; font: 700 .62rem 'DM Sans', sans-serif; letter-spacing: .14em; padding: .2rem .65rem; text-transform: uppercase; }
   .badge.now { background: #c2410c; color: #fff; }
   .page.istoday { outline: 3px solid #c2410c; outline-offset: 4px; }
@@ -314,6 +318,20 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
   const chooseBg = (v) => { setBg(v); try { localStorage.setItem("travel-backdrop", v); } catch (e) { /* not remembered */ } };
   // pictures of the place: the sourced sample photos for Puerto Vallarta, otherwise her own photos once they've loaded
   const slideItems = /puerto vallarta/i.test(trip.destination || "") ? INSPO.map((x) => ({ src: x.src, title: x.title, note: x.note, credit: `Photo: ${x.by}, ${x.license}` })) : photos.filter((p) => !p.is_video && src(p)).map((p) => ({ src: src(p), title: p.caption || "", note: "" }));
+  // jump links keep the address in step (#trip/section), so any spot can be shared
+  const jump = (id) => (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); try { window.history.replaceState(null, "", `#${trip.slug}/${id}`); } catch (x) { /* no history */ } };
+  // opening a shared link: wait for the page to fill in, then go to the spot (and open it if it is a stop)
+  useEffect(() => {
+    if (!days.length || !acts.length) return undefined;
+    let t;
+    const go = () => {
+      const want = (window.location.hash || "").slice(1).split("/")[1]; if (!want) return;
+      clearInterval(t); let tries = 0;
+      t = setInterval(() => { const el = document.getElementById(want); if (el || ++tries > 14) { clearInterval(t); if (!el) return; if (want.startsWith("stop-")) setOpenStop(want.slice(5)); el.scrollIntoView({ block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2400); } }, 300);
+    };
+    go(); window.addEventListener("hashchange", go);
+    return () => { clearInterval(t); window.removeEventListener("hashchange", go); };
+  }, [days.length, acts.length]); // eslint-disable-line
   const city = (trip.destination || "").split(",")[0];
   // opens the maps app with her own location as the start; a picked place is searched by name, otherwise by its coordinates
   const hasPlace = (a) => a.lat != null || !!a.note;
@@ -338,13 +356,14 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
               <div>
                 {list.map((a) => { const ig = ideasFor(a); return (
                   <React.Fragment key={a.id}>
-                    <div className={`place ${a.status === "completed" ? "done" : a.status === "skipped" ? "skip" : ""}`}>
+                    <div id={`stop-${a.id}`} className={`place ${a.status === "completed" ? "done" : a.status === "skipped" ? "skip" : ""}`}>
                       <button className="tick" role="checkbox" aria-checked={a.status === "completed"} aria-label={`${a.title}: been there`} disabled={!canEdit} onClick={() => toggle(a)} />
                       <button className="nm" aria-expanded={openStop === a.id} onClick={() => setOpenStop(openStop === a.id ? null : a.id)}>{a.title}{a.note ? <small>{a.note}</small> : null}</button>
                       <span className="chev" aria-hidden="true">{openStop === a.id ? "⌃" : "⌄"}</span>
                     </div>
                     {openStop === a.id ? <div className="drawer">
                       <div className="dbtns">
+                        <ShareBtn trip={trip} id={`stop-${a.id}`} title={a.title} />
                         <a className="mb-btn" href={dirUrl(a)} target="_blank" rel="noreferrer">{hasPlace(a) ? "Directions ↗" : "Search nearby ↗"}</a>
                         {canEdit ? <button className="cam" onClick={() => openPicker(a)}>📷 Add photo</button> : null}
                         {canEdit && a.status !== "completed" ? <button className="mb-link" onClick={() => skip(a)}>{a.status === "skipped" ? "Undo skip" : "Skip"}</button> : null}
@@ -410,7 +429,7 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
         const fl = acts.filter((a) => a.day_id === focus.id && a.status !== "skipped"), left = fl.filter((a) => a.status === "planned"), dw = wx && dailyFor(wx, focus.day);
         const n = Math.round((new Date(focus.day + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5), when = n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`;
         return (
-          <a className={`now${focus.day === today ? " live" : ""}`} href={`#day-${focus.day}`}>
+          <a className={`now${focus.day === today ? " live" : ""}`} href={`#day-${focus.day}`} onClick={jump(`day-${focus.day}`)}>
             <div className="lab">What's next</div>
             <div className="when">{when} · {wd(focus.day)}, {md(focus.day)} · {focus.title}</div>
             <div className="big">{left[0] ? left[0].title : "Everything is ticked off ✓"}</div>
@@ -420,7 +439,7 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
           </a>);
       })()}
       <nav className="jump" aria-label="Jump to">
-        {focus ? <a href={`#day-${focus.day}`}>{tag(focus.day)}</a> : null}<a href="#essentials">Essentials</a><a href="#days">Day by day</a><a href="#photos">Photos</a><a href="#foods">Must-try foods</a><a href="#events">Suggested events</a><a href="#ideas">Ideas</a>
+        {focus ? <a href={`#day-${focus.day}`} onClick={jump(`day-${focus.day}`)}>{tag(focus.day)}</a> : null}<a href="#essentials" onClick={jump("essentials")}>Essentials</a><a href="#days" onClick={jump("days")}>Day by day</a><a href="#photos" onClick={jump("photos")}>Photos</a><a href="#foods" onClick={jump("foods")}>Must-try foods</a><a href="#events" onClick={jump("events")}>Suggested events</a><a href="#ideas" onClick={jump("ideas")}>Ideas</a>
         {slideItems.length > 1 ? <span className="bgsw" role="group" aria-label="Backdrop"><button aria-pressed={bg === "map"} onClick={() => chooseBg("map")}>Map</button><button aria-pressed={bg === "pictures"} onClick={() => chooseBg("pictures")}>Pictures</button></span> : null}
       </nav>
       {top}
@@ -458,7 +477,7 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
       <p className="mb-small" style={{ textAlign: "center" }}>Suggestions only. Nothing is booked for you. Forecast: Open-Meteo{wx?.stale ? " (last saved copy)" : ""}.</p>
 
       </div>
-      {toast && typeof document !== "undefined" ? createPortal(<Wrap><div className="toast" role="status"><span>{toast.msg}</span><button onClick={() => { toast.undo(); setToast(null); }}>Undo</button></div></Wrap>, document.body) : null}
+      {toast && typeof document !== "undefined" ? createPortal(<Wrap><div className="toast" role="status"><span>{toast.msg}</span>{toast.undo ? <button onClick={() => { toast.undo(); setToast(null); }}>Undo</button> : null}</div></Wrap>, document.body) : null}
       {look && typeof document !== "undefined" ? createPortal(<Wrap><div className="box" role="dialog" aria-modal="true" onClick={() => setLook(null)}>
         {look.pub ? <div className="in" onClick={(e) => e.stopPropagation()}>
           <img src={look.pub.src} alt={`Public photo of ${look.act.title}`} />

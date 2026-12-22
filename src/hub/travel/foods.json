@@ -1,14 +1,144 @@
 [
- {"id":"birria","name":"Birria tacos","what":"Jalisco's famous slow-cooked goat or beef, served in tacos with a cup of broth to dip.","where":["Robles Birria Tacos"],"src":"https://visitpuertovallarta.com/blog/some-of-the-best-tacos-in-puerto-vallarta"},
- {"id":"pastor","name":"Tacos al pastor","what":"Marinated pork shaved off a spit with pineapple. Expect a line at the good ones.","where":["Pancho's Takos"],"src":"https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"},
- {"id":"fish","name":"Fish and marlin tacos","what":"The coastal classic: battered fish or smoked marlin, with cabbage and a squeeze of lime.","where":["Marisma Fish Taco","Tacos Sonorita Olas Altas"],"src":"https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"},
- {"id":"ceviche","name":"Ceviche and aguachile","what":"Raw seafood \"cooked\" in lime. Aguachile is the spicier, chilli-lime version.","where":["Balam Balam","Langostinos"],"src":"https://www.vallarta-adventures.com/en/blog/puerto-vallarta-beach-restaurants"},
- {"id":"chilaquiles","name":"Chilaquiles","what":"Crisp tortilla chips simmered in red or green salsa, with cheese, cream and egg. The classic breakfast.","where":["Fredy's Tucán","La Chilaquería"],"src":"https://thenotsoinnocentsabroad.com/blog/wheres-the-best-breakfast-in-puerto-vallarta"},
- {"id":"tostada","name":"Marlin tostada or burrita","what":"Smoked marlin on a crisp tortilla, or wrapped in a big flour one. A Pacific-coast favourite.","where":["Tacón de Marlin"],"src":"https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"},
- {"id":"zarandeado","name":"Pescado zarandeado","what":"A whole fish split open and grilled over coals with a chilli marinade. Ask for it at a beachfront palapa.","where":[]},
- {"id":"pozole","name":"Pozole","what":"A hominy and pork soup, red in Jalisco, topped with cabbage, radish and lime. Comforting and filling.","where":[]},
- {"id":"cafe","name":"Café de olla","what":"Coffee brewed with cinnamon and unrefined cane sugar. Perfect with breakfast.","where":[]},
- {"id":"chocolate","name":"Mexican hot chocolate","what":"Thick, spiced and frothed. A good one to pair with your chocolate workshop.","where":[]},
- {"id":"raicilla","name":"Raicilla","what":"The local agave spirit of this coast, a smoky cousin of tequila. Sip it slowly, with a chaser of water.","where":[]},
- {"id":"elote","name":"Elote or esquites","what":"Corn with mayo, cheese, chilli and lime, on the cob or in a cup. Choose a busy stall with a quick turnover.","where":[]}
+ {
+  "id": "birria",
+  "name": "Birria tacos",
+  "what": "Jalisco's famous slow-cooked goat or beef, served in tacos with a cup of broth to dip.",
+  "where": [
+   "Robles Birria Tacos"
+  ],
+  "src": "https://visitpuertovallarta.com/blog/some-of-the-best-tacos-in-puerto-vallarta",
+  "photo": {
+   "src": "/ash/travel/foods/birria.jpg",
+   "by": "T.Tseng",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Birria_tacos_at_Teddy%27s_Red_Tacos_in_Venice,_California.jpg"
+  }
+ },
+ {
+  "id": "pastor",
+  "name": "Tacos al pastor",
+  "what": "Marinated pork shaved off a spit with pineapple. Expect a line at the good ones.",
+  "where": [
+   "Pancho's Takos"
+  ],
+  "src": "https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/",
+  "photo": {
+   "src": "/ash/travel/foods/pastor.jpg",
+   "by": "City Foodsters",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:(El_Flaco)_Al_Pastor_Tacos.jpg"
+  }
+ },
+ {
+  "id": "fish",
+  "name": "Fish and marlin tacos",
+  "what": "The coastal classic: battered fish or smoked marlin, with cabbage and a squeeze of lime.",
+  "where": [
+   "Marisma Fish Taco",
+   "Tacos Sonorita Olas Altas"
+  ],
+  "src": "https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/",
+  "photo": {
+   "src": "/ash/travel/foods/fish.jpg",
+   "by": "Alejandra Mendoza Santillan",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tacos_de_pescado_estilo_Ensenada.jpg"
+  }
+ },
+ {
+  "id": "ceviche",
+  "name": "Ceviche and aguachile",
+  "what": "Raw seafood \"cooked\" in lime. Aguachile is the spicier, chilli-lime version.",
+  "where": [
+   "Balam Balam",
+   "Langostinos"
+  ],
+  "src": "https://www.vallarta-adventures.com/en/blog/puerto-vallarta-beach-restaurants",
+  "photo": {
+   "src": "/ash/travel/foods/ceviche.jpg",
+   "by": "Pequeño mar",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tostada_de_ceviche_de_camar%C3%B3n_con_mango.jpg"
+  }
+ },
+ {
+  "id": "chilaquiles",
+  "name": "Chilaquiles",
+  "what": "Crisp tortilla chips simmered in red or green salsa, with cheese, cream and egg. The classic breakfast.",
+  "where": [
+   "Fredy's Tucán",
+   "La Chilaquería"
+  ],
+  "src": "https://thenotsoinnocentsabroad.com/blog/wheres-the-best-breakfast-in-puerto-vallarta",
+  "photo": {
+   "src": "/ash/travel/foods/chilaquiles.jpg",
+   "by": "Chris Woodrich",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chilaquiles_at_the_Grand_Cantina,_Windsor,_Ontario,_2025-09-01_04.jpg"
+  }
+ },
+ {
+  "id": "tostada",
+  "name": "Marlin tostada or burrita",
+  "what": "Smoked marlin on a crisp tortilla, or wrapped in a big flour one. A Pacific-coast favourite.",
+  "where": [
+   "Tacón de Marlin"
+  ],
+  "src": "https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"
+ },
+ {
+  "id": "zarandeado",
+  "name": "Pescado zarandeado",
+  "what": "A whole fish split open and grilled over coals with a chilli marinade. Ask for it at a beachfront palapa.",
+  "where": []
+ },
+ {
+  "id": "pozole",
+  "name": "Pozole",
+  "what": "A hominy and pork soup, red in Jalisco, topped with cabbage, radish and lime. Comforting and filling.",
+  "where": [],
+  "photo": {
+   "src": "/ash/travel/foods/pozole.jpg",
+   "by": "Alejandra Mendoza Santillan",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pozole_rojo_y_cerveza.jpg"
+  }
+ },
+ {
+  "id": "cafe",
+  "name": "Café de olla",
+  "what": "Coffee brewed with cinnamon and unrefined cane sugar. Perfect with breakfast.",
+  "where": [],
+  "photo": {
+   "src": "/ash/travel/foods/cafe.jpg",
+   "by": "Luisalvaz",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_de_olla_en_un_negocio_poblano.jpg"
+  }
+ },
+ {
+  "id": "chocolate",
+  "name": "Mexican hot chocolate",
+  "what": "Thick, spiced and frothed. A good one to pair with your chocolate workshop.",
+  "where": []
+ },
+ {
+  "id": "raicilla",
+  "name": "Raicilla",
+  "what": "The local agave spirit of this coast, a smoky cousin of tequila. Sip it slowly, with a chaser of water.",
+  "where": []
+ },
+ {
+  "id": "elote",
+  "name": "Elote or esquites",
+  "what": "Corn with mayo, cheese, chilli and lime, on the cob or in a cup. Choose a busy stall with a quick turnover.",
+  "where": []
+ }
 ]
