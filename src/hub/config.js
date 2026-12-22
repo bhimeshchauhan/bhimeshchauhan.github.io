@@ -23,7 +23,7 @@ export const rooms = [
 
 // The top bar shows these few groups (with the rooms in a dropdown) instead of one long row of links.
 export const groups = [
-  { key: "grow", title: "Grow", rooms: ["career", "practice", "outdoors", "travel"] },
+  { key: "grow", title: "Grow", rooms: ["career", "practice", "outdoors"] },
   { key: "unwind", title: "Unwind", rooms: ["music", "watch", "gallery", "games", "studio"] },
   { key: "us", title: "Us", rooms: ["together", "sky", "notes"] }
 ];

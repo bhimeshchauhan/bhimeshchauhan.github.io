@@ -223,6 +223,7 @@ export default function HubLayout({ title, description = "A little sky, just for
             </Link>
             <nav aria-label="Rooms">
               <Link to={hubPath("/")} aria-current={current === "home" ? "page" : undefined}>{current === "home" && <motion.i layoutId="navpill" />}<span>Today</span></Link>
+              <Link to={hubPath("/travel/")} aria-current={current === "travel" ? "page" : undefined}>{current === "travel" && <motion.i layoutId="navpill" />}<span>Travel</span></Link>
               {groups.map((g) => <Group key={g.key} g={g} current={current} />)}
             </nav>
             <button type="button" className="burger" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>Menu</button>
