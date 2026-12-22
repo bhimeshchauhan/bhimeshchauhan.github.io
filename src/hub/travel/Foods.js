@@ -9,10 +9,11 @@ const S = styled.section`
   margin: 0 0 2rem; scroll-margin-top: 5.5rem;
   h3 { font-family: ${hand}; font-size: 1.9rem; margin: 0 0 .2rem; }
   .sub { font-size: .8rem; margin: 0 0 1rem; opacity: .75; }
-  .grid { align-items: start; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .grid { align-items: stretch; display: grid; gap: .8rem; grid-auto-rows: 1fr; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .f { background: #f4ecd8; border-radius: 4px; box-shadow: 0 10px 26px rgba(0,0,0,.3); color: #3a2a12; display: flex; flex-direction: column; font-family: ${sans}; min-width: 0; overflow: hidden; scroll-margin-top: 6.5rem; }
-  .f .ph { aspect-ratio: 4 / 3; background: #d9d2c0; }
-  .f .ph img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .f .ph { aspect-ratio: 4 / 3; background: #d9d2c0; overflow: hidden; position: relative; }
+  .f .ph.empty { align-items: center; background: linear-gradient(135deg, #ead9b0, #d6bf8c); color: rgba(58,42,18,.75); display: flex; font-family: ${hand}; font-size: 1.9rem; justify-content: center; line-height: 1.1; padding: 1rem; text-align: center; }
+  .f .ph img { display: block; height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
   .f .body { display: flex; flex: 1; flex-direction: column; gap: .5rem; padding: .85rem .95rem .9rem; }
   .f .hd { align-items: center; display: flex; gap: .7rem; }
   .f.done { opacity: .6; }
@@ -44,7 +45,7 @@ export default function Foods({ trip }) {
       <div className="grid">
         {FOODS.map((f) => (
           <div key={f.id} id={`food-${f.id}`} className={`f ${done[f.id] ? "done" : ""}`}>
-            {f.photo ? <div className="ph"><img src={f.photo.src} alt={f.name} loading="lazy" /></div> : null}
+            {f.photo ? <div className="ph"><img src={f.photo.src} alt={f.name} loading="lazy" /></div> : <div className="ph empty" aria-hidden="true"><span>{f.name}</span></div>}
             <div className="body">
               <div className="hd">
                 <button className="tick" role="checkbox" aria-checked={!!done[f.id]} aria-label={`${f.name}: tried it`} onClick={() => flip(f.id)} />
