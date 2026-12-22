@@ -187,12 +187,12 @@ export const Section = styled.section`
 `;
 
 // Fade-and-rise as things scroll into view (skipped entirely for people who ask for less motion).
-export function Reveal({ children, delay = 0, y = 22, as = "div", ...rest }) {
+export function Reveal({ children, delay = 0, y = 14, as = "div", ...rest }) {
   const reduce = useReducedMotion();
   const Tag = motion[as] || motion.div;
   if (reduce) return <Tag {...rest}>{children}</Tag>;
   return (
-    <Tag initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }} {...rest}>
+    <Tag initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-20px" }} transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }} {...rest}>
       {children}
     </Tag>
   );

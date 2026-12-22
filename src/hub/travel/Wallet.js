@@ -177,7 +177,7 @@ export default function Wallet({ trip, days, userId, canEdit }) {
             {stay.details.Expedia ? <p className="meta" style={{ margin: ".7rem 0 0" }}><b>Expedia:</b> <button className="code" style={{ fontSize: ".9rem" }} onClick={() => copy(stay.details.Expedia)}>{stay.details.Expedia}</button></p> : null}
             
           </div></> : null;
-  if (res === null) return <W id="essentials"><div className="sheet"><h3>Flights & hotel</h3><p className="note">One moment…</p></div></W>;
+  if (res === null) return <W id="essentials"><div className="sheet"><h3>Flights & hotel</h3></div></W>;
   return (
     <W id="essentials" aria-label="Trip essentials">
       <div className="sheet">

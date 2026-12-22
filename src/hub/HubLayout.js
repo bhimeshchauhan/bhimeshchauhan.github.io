@@ -115,7 +115,7 @@ function Menu({ current, onClose }) {
       <div className="in">
         <div className="top"><span className="brand" style={{ color: "var(--gold2)", fontFamily: display, fontSize: "1.3rem", fontWeight: 600 }}>Ash, my star</span><button type="button" onClick={onClose}>Close</button></div>
         {all.map((r, i) => (
-          <motion.div key={r.key} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.045, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div key={r.key} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 + i * 0.02, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
             <Link className="big" to={hubPath(r.path)} aria-current={current === r.key ? "page" : undefined} onClick={onClose} onMouseEnter={() => setHover(r.art)} onFocus={() => setHover(r.art)}>
               <small>{String(i).padStart(2, "0")}</small>{r.title}
             </Link>
@@ -229,7 +229,7 @@ export default function HubLayout({ title, description = "A little sky, just for
           </div>
         </Wrap>
       </Top>
-      <Main as={motion.main} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>{children}</Main>
+      <Main as={motion.main} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16, ease: "easeOut" }}>{children}</Main>
       <Pond>
         <span className="lily l1" /><span className="lily l2" /><span className="lily l3" />
         <div className="in">

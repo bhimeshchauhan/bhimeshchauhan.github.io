@@ -96,7 +96,7 @@ function SignIn() {
       <form onSubmit={go}>
         <label className="tv-field"><span>Passcode</span>
           <input type="password" required autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={val} onChange={(e) => setVal(e.target.value)} aria-label="Passcode" /></label>
-        <Button type="submit" disabled={busy}>{busy ? "One moment…" : "Come in"}</Button>
+        <Button type="submit" disabled={busy}>{busy ? "…" : "Come in"}</Button>
         {err ? <p className="tv-err" role="alert">{err}</p> : null}
       </form>
     </Wrap>
@@ -197,7 +197,7 @@ export default function Travel() {
   const back = () => { setOpen(null); setTripMap(null); };
 
   if (!hasConfig()) return <Page><Section><Wrap><p className="tv-note">The travel journal needs GATSBY_SUPABASE_URL and GATSBY_SUPABASE_ANON_KEY. See docs/ash-travel.md.</p></Wrap></Section></Page>;
-  if (session === undefined) return <Page><Section><Wrap><p className="tv-note">One moment…</p></Wrap></Section></Page>;
+  if (session === undefined) return <Page><Section><div style={{ minHeight: "40vh" }} aria-busy="true" /></Section></Page>;
   if (!session) return <Page><Section><SignIn /></Section></Page>;
 
   const focus = open ? tripMap?.focus || cityFocus(open) : null;
