@@ -1,6 +1,7 @@
 import React from "react";
 import Addons from "./src/hub/Addons";
 import { track } from "./src/utils/track";
+import { coverStart, reveal } from "./src/hub/transitions";
 import { BOOKING_URL } from "./src/utils/connect";
 
 // Which outbound/contact clicks count as conversions. Event names only: no personal data is sent.
@@ -36,6 +37,9 @@ export const wrapRootElement = ({ element }) => (
     <Addons />
   </>
 );
+// route-aware page transitions inside /ash (see src/hub/transitions.js)
+export const onPreRouteUpdate = ({ location, prevLocation }) => { coverStart(prevLocation && prevLocation.pathname, location.pathname); };
 export const onRouteUpdate = ({ location }) => {
+  reveal();
   window.dispatchEvent(new CustomEvent("ash-route", { detail: location.pathname }));
 };
