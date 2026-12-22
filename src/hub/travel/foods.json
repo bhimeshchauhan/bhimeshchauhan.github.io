@@ -1,0 +1,14 @@
+[
+ {"id":"birria","name":"Birria tacos","what":"Jalisco's famous slow-cooked goat or beef, served in tacos with a cup of broth to dip.","where":["Robles Birria Tacos"],"src":"https://visitpuertovallarta.com/blog/some-of-the-best-tacos-in-puerto-vallarta"},
+ {"id":"pastor","name":"Tacos al pastor","what":"Marinated pork shaved off a spit with pineapple. Expect a line at the good ones.","where":["Pancho's Takos"],"src":"https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"},
+ {"id":"fish","name":"Fish and marlin tacos","what":"The coastal classic: battered fish or smoked marlin, with cabbage and a squeeze of lime.","where":["Marisma Fish Taco","Tacos Sonorita Olas Altas"],"src":"https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"},
+ {"id":"ceviche","name":"Ceviche and aguachile","what":"Raw seafood \"cooked\" in lime. Aguachile is the spicier, chilli-lime version.","where":["Balam Balam","Langostinos"],"src":"https://www.vallarta-adventures.com/en/blog/puerto-vallarta-beach-restaurants"},
+ {"id":"chilaquiles","name":"Chilaquiles","what":"Crisp tortilla chips simmered in red or green salsa, with cheese, cream and egg. The classic breakfast.","where":["Fredy's Tucán","La Chilaquería"],"src":"https://thenotsoinnocentsabroad.com/blog/wheres-the-best-breakfast-in-puerto-vallarta"},
+ {"id":"tostada","name":"Marlin tostada or burrita","what":"Smoked marlin on a crisp tortilla, or wrapped in a big flour one. A Pacific-coast favourite.","where":["Tacón de Marlin"],"src":"https://mexiconewsdaily.com/lifestyle/food/where-to-find-the-best-tacos-in-puerto-vallarta/"},
+ {"id":"zarandeado","name":"Pescado zarandeado","what":"A whole fish split open and grilled over coals with a chilli marinade. Ask for it at a beachfront palapa.","where":[]},
+ {"id":"pozole","name":"Pozole","what":"A hominy and pork soup, red in Jalisco, topped with cabbage, radish and lime. Comforting and filling.","where":[]},
+ {"id":"cafe","name":"Café de olla","what":"Coffee brewed with cinnamon and unrefined cane sugar. Perfect with breakfast.","where":[]},
+ {"id":"chocolate","name":"Mexican hot chocolate","what":"Thick, spiced and frothed. A good one to pair with your chocolate workshop.","where":[]},
+ {"id":"raicilla","name":"Raicilla","what":"The local agave spirit of this coast, a smoky cousin of tequila. Sip it slowly, with a chaser of water.","where":[]},
+ {"id":"elote","name":"Elote or esquites","what":"Corn with mayo, cheese, chilli and lime, on the cob or in a cup. Choose a busy stall with a quick turnover.","where":[]}
+]

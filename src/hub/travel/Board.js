@@ -420,7 +420,7 @@ export default function Board({ trip, userId, days, acts, setActs, photos, setPh
           </a>);
       })()}
       <nav className="jump" aria-label="Jump to">
-        {focus ? <a href={`#day-${focus.day}`}>{tag(focus.day)}</a> : null}<a href="#essentials">Essentials</a><a href="#days">Day by day</a><a href="#photos">Photos</a><a href="#events">Suggested events</a><a href="#ideas">Ideas</a>
+        {focus ? <a href={`#day-${focus.day}`}>{tag(focus.day)}</a> : null}<a href="#essentials">Essentials</a><a href="#days">Day by day</a><a href="#photos">Photos</a><a href="#foods">Must-try foods</a><a href="#events">Suggested events</a><a href="#ideas">Ideas</a>
         {slideItems.length > 1 ? <span className="bgsw" role="group" aria-label="Backdrop"><button aria-pressed={bg === "map"} onClick={() => chooseBg("map")}>Map</button><button aria-pressed={bg === "pictures"} onClick={() => chooseBg("pictures")}>Pictures</button></span> : null}
       </nav>
       {top}

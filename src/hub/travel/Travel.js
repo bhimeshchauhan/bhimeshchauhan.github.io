@@ -6,6 +6,7 @@ import Board from "./Board";
 import Wallet, { Zone, wipeWallet } from "./Wallet";
 import Suggestions from "./Suggestions";
 import Events from "./Events";
+import Foods from "./Foods";
 import WorldMap from "./WorldMap";
 
 const Wrap = styled.div`
@@ -170,7 +171,7 @@ function Trip({ trip, session, onBack, onMap }) {
       <GhostButton onClick={onBack}>← Back to the map</GhostButton>
       <div style={{ height: "1rem" }} />
       {err ? <p className="tv-err" role="alert">{err}</p> : null}
-      <Board trip={trip} userId={session.user.id} days={days} acts={acts} setActs={setActs} photos={photos} setPhotos={setPhotos} canEdit={canEdit} isOwner={role === "owner"} onMap={onMap} top={<Zone><Wallet trip={trip} days={days} userId={session.user.id} canEdit={canEdit} /><div className="side"><Suggestions trip={trip} days={days} /></div></Zone>} after={<Events trip={trip} />} />
+      <Board trip={trip} userId={session.user.id} days={days} acts={acts} setActs={setActs} photos={photos} setPhotos={setPhotos} canEdit={canEdit} isOwner={role === "owner"} onMap={onMap} top={<Zone><Wallet trip={trip} days={days} userId={session.user.id} canEdit={canEdit} /><div className="side"><Suggestions trip={trip} days={days} /></div></Zone>} after={<><Foods trip={trip} /><Events trip={trip} /></>} />
       <Plans trip={trip} isOwner={role === "owner"} />
     </div>
   );
