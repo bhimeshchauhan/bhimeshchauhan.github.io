@@ -12,12 +12,12 @@ Roles of interest: forward deployed engineer, staff / principal AI platform engi
 - [Hire: role fit and evidence](https://bhimeshchauhan.com/hire/): the three role types above, each with the shipped work behind it and posting keywords.
 
 ## Leadership
-- [Leading several projects at once: scope, time and stakeholders](https://bhimeshchauhan.com/blog/#post-9): balancing customer feature requests against the timeline and what a team can deliver, and keeping the VP of Engineering, CTO and CEO free of surprises; grounded in the Jefferson Fisher launch.
+- [Leading several projects at once: scope, time and stakeholders](https://bhimeshchauhan.com/blog/leading-several-projects-at-once-scope-time-and-stakeholders/): balancing customer feature requests against the timeline and what a team can deliver, and keeping the VP of Engineering, CTO and CEO free of surprises; grounded in the Jefferson Fisher launch.
 
 ## Agentic development
-- [Warp Factories and the Foreman Problem: running several agents on one codebase](https://bhimeshchauhan.com/blog/#post-15): what a factory is (foreman, workers, blueprints), where it fits in the software lifecycle, and the gotchas of several agents on one repo: a worktree per worker, file ownership decided up front, avoiding duplicated helpers, and one place that decides how many agents exist.
+- [Warp Factories and the Foreman Problem: running several agents on one codebase](https://bhimeshchauhan.com/blog/warp-factories-and-the-foreman-problem-running-several-agents-on-one-codebase/): what a factory is (foreman, workers, blueprints), where it fits in the software lifecycle, and the gotchas of several agents on one repo: a worktree per worker, file ownership decided up front, avoiding duplicated helpers, and one place that decides how many agents exist.
 
-- [Looking after other people's dogs and cats made me a better engineer](https://bhimeshchauhan.com/blog/#post-16): fostering, training, allergies, schedules and adoptions, and where AI helps with the paperwork but not the health decisions.
+- [Looking after other people's dogs and cats made me a better engineer](https://bhimeshchauhan.com/blog/looking-after-other-peoples-dogs-and-cats-made-me-a-better-engineer/): fostering, training, allergies, schedules and adoptions, and where AI helps with the paperwork but not the health decisions.
 
 ## Case studies (shipped work, with measurable outcomes)
 - [Jefferson Fisher launch platform](https://bhimeshchauhan.com/case-studies/jefferson-fisher/): led engineering for a client launch at Rare Days; about $700K USD in total sales in under 48 hours; Next.js, Stripe, queue-protected checkout.
