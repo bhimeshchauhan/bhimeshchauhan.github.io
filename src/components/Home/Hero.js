@@ -49,7 +49,7 @@ const Title = styled.h1`
     padding-bottom: 0.08em;
   }
   .ln > span {
-    animation: line-up 1.1s ${EASE} var(--page-delay, 0s) both;
+    animation: line-up 0.9s ${EASE} var(--page-delay, 0s) both;
     display: block;
   }
   @keyframes line-up {
@@ -138,7 +138,7 @@ const TextLink = styled.a`
 `;
 
 const Portrait = styled.figure`
-  animation: portrait-in 1.1s ${EASE} calc(var(--page-delay, 0s) + 0.3s) both;
+  animation: portrait-in 0.9s ${EASE} calc(var(--page-delay, 0s) + 0.3s) both;
   margin: 0 auto;
   max-width: 480px;
   position: relative;

@@ -173,3 +173,17 @@ export const ClipReveal = ({ children, delay = 0, ...rest }) => (
     {children}
   </motion.div>
 );
+
+// Section Stack: each child pins near the top while the next slides over it; the one underneath scales down and dims. Plain flow on small screens.
+export const StackItem = ({ children, index = 0, total = 1 }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const depth = total - index - 1;
+  const scale = useTransform(scrollYProgress, [0, 1], [1, depth ? 1 - 0.05 * depth - 0.03 : 0.97]);
+  const filter = useTransform(scrollYProgress, [0, 1], ["brightness(1)", depth ? "brightness(0.55)" : "brightness(1)"]);
+  return (
+    <div ref={ref} className="stk">
+      <motion.div className="stk-in" style={{ scale, filter, top: `calc(5.5rem + ${index * 1.1}rem)` }}>{children}</motion.div>
+    </div>
+  );
+};

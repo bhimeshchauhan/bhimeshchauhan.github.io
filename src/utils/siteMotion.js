@@ -1,15 +1,22 @@
 import { navigate } from "gatsby";
 
 // Site-wide motion for the public pages (never /ash, which has its own transitions in src/hub). Browser only; every piece is skipped for
-// reduced-motion. Pieces: Lenis smooth scroll, a curtain page transition, a cursor ring, hover spotlight, nav that hides on scroll down, and
+// reduced-motion. Pieces: Lenis smooth scroll, a DNA-helix page transition, a cursor ring, hover spotlight, nav that hides on scroll down, and
 // a one-shot reveal for headings/images below the fold on pages that do not animate themselves.
 const isHub = (p) => /^\/ash(\/|$)/.test(p || "");
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-const EASE = "cubic-bezier(.76,0,.24,1)";
 const OUT = "cubic-bezier(.22,1,.36,1)";
 
-let lenis = null, started = false, curtain = null, covered = false, safety = 0, io = null;
+let curtain = null, covered = false, safety = 0, io = null, lenis = null, started = false;
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const tween = (ms, fn) => new Promise((res) => { const t0 = performance.now(); const f = (n) => { const k = clamp((n - t0) / ms); fn(ease(k)); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+
+// Gatsby only prefetches in production builds; in dev (and on a cold link) the next page's code loads after the click. Start it earlier.
+const warmed = new Set();
+const warm = (path) => { if (warmed.has(path) || !window.___loader) return Promise.resolve(); warmed.add(path); return window.___loader.loadPage(path).catch(() => warmed.delete(path)); };
+const labelFor = (path) => (path.split("/").filter(Boolean).pop() || "home").replace(/[-_]/g, " ");
 
 /* ---------- smooth scroll ---------- */
 async function startLenis() {
@@ -21,42 +28,53 @@ async function startLenis() {
 }
 function stopLenis() { if (lenis) { lenis.destroy(); lenis = null; window.__lenis = null; } }
 
-/* ---------- curtain ---------- */
-function labelFor(href) {
-  const seg = href.split("#")[0].split("?")[0].split("/").filter(Boolean).pop();
-  return seg ? seg.replace(/[-_]/g, " ") : "Home";
-}
-function buildCurtain(label) {
-  const el = document.createElement("div");
-  el.setAttribute("aria-hidden", "true");
-  el.className = "curtain";
-  el.innerHTML = `<span class="curtain-label">${label.replace(/[<>&]/g, "")}</span><i class="curtain-line"></i>`;
-  document.body.appendChild(el);
-  return el;
-}
-function cover(label) {
+/* ---------- the one page transition: a DNA helix ----------
+   Two glowing strands twist across the screen left to right; rungs between them grow until the columns fill the page. The next page loads
+   underneath (in parallel with the cover), then the same sweep, left to right, opens the columns again. One canvas, no DOM per element. */
+function helix(label, loaded, href) {
+  const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cv = document.createElement("canvas");
+  cv.className = "hx"; cv.setAttribute("aria-hidden", "true");
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const N = Math.ceil(W / (W < 700 ? 12 : 16)), cw = W / N, cy = H / 2, SP = 0.55, A = Math.min(H * 0.34, 260);
+  const tag = `> ${label}`.toUpperCase();
+  const draw = (p, rev) => {
+    g.clearRect(0, 0, W, H);
+    const time = performance.now() * 0.007, ya = [], yb = [], al = [], dp = [];
+    for (let i = 0; i < N; i++) {
+      const sw = rev ? 1 - i / N : i / N, L = clamp(p * (1 + SP) - sw * SP);
+      if (L <= 0) { al.push(0); ya.push(cy); yb.push(cy); dp.push(0); continue; }
+      const x = i * cw, th = i * 0.36 + time, sn = Math.sin(th), b = clamp((L - 0.5) / 0.5);
+      if (b > 0) { const h = (A * L * (1 - b) + (H / 2 + 2) * b); g.globalAlpha = b; g.fillStyle = "#07080c"; g.fillRect(x, cy - h, cw + 1, h * 2); }
+      const amp = A * Math.min(1, L * 1.6) * (1 - b), a = (1 - b);
+      ya.push(cy + sn * amp); yb.push(cy - sn * amp); al.push(a); dp.push(Math.cos(th));
+      if (a > 0 && i % 2 === 0) { g.globalAlpha = a * 0.55; g.strokeStyle = "rgba(190,200,255,.55)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + cw / 2, cy + sn * amp); g.lineTo(x + cw / 2, cy - sn * amp); g.stroke(); }
+    }
+    for (const [ys, col] of [[ya, "#ffb454"], [yb, "#7c8cff"]]) {
+      for (const [w, o] of [[7, 0.12], [2, 1]]) {
+        g.lineWidth = w; g.strokeStyle = col; g.beginPath(); let on = false;
+        for (let i = 0; i < N; i++) { const a = al[i]; if (a <= 0.02) { on = false; continue; } g.globalAlpha = a * o; const x = i * cw + cw / 2; if (!on) { g.moveTo(x, ys[i]); on = true; } else g.lineTo(x, ys[i]); }
+        g.stroke();
+      }
+      g.fillStyle = col;
+      for (let i = 0; i < N; i += 2) { if (al[i] > 0.02) { g.globalAlpha = al[i]; g.beginPath(); g.arc(i * cw + cw / 2, ys[i], 2.4 + dp[i] * (ys === ya ? 1.4 : -1.4), 0, 6.3); g.fill(); } }
+    }
+    g.globalAlpha = 1;
+    if (p > 0.92 && !rev) { g.fillStyle = `rgba(255,180,84,${clamp((p - 0.92) / 0.08)})`; g.font = "600 15px ui-monospace,SFMono-Regular,Menlo,monospace"; g.textAlign = "center"; g.fillText(tag, W / 2, cy + 5); }
+  };
   clearTimeout(safety);
   if (curtain) curtain.remove();
-  curtain = buildCurtain(label);
-  covered = true;
-  document.documentElement.style.setProperty("--page-delay", "0.38s");
+  curtain = cv; covered = true;
+  document.documentElement.style.setProperty("--page-delay", "0.18s");
+  document.body.appendChild(cv);
   if (lenis) lenis.stop();
-  const a = curtain.animate([{ transform: "translateY(-102%)" }, { transform: "translateY(0)" }], { duration: 520, easing: EASE, fill: "forwards" });
-  const t = curtain.querySelector(".curtain-label");
-  t.animate([{ transform: "translateY(110%)" }, { transform: "translateY(0)" }], { duration: 560, delay: 220, easing: OUT, fill: "backwards" });
-  curtain.querySelector(".curtain-line").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 700, delay: 160, easing: OUT, fill: "both" });
-  safety = setTimeout(uncover, 4000); // never leave the page blocked if navigation stalls
-  return a.finished.catch(() => {});
+  const done = () => { cv.remove(); if (curtain === cv) curtain = null; covered = false; document.documentElement.style.removeProperty("--page-delay"); if (lenis) lenis.start(); };
+  cv.out = () => tween(420, (k) => draw(1 - k, true)).then(done);
+  safety = setTimeout(() => cv.out(), 4000); // never leave the page blocked if navigation stalls
+  Promise.all([tween(380, (k) => draw(k, false)), loaded]).catch(() => {}).then(() => navigate(href));
 }
-function uncover() {
-  clearTimeout(safety);
-  const c = curtain;
-  if (!c) return;
-  curtain = null; covered = false;
-  c.animate([{ transform: "translateY(0)" }, { transform: "translateY(-102%)" }], { duration: 760, delay: 120, easing: EASE, fill: "forwards" }).finished
-    .catch(() => {})
-    .then(() => { c.remove(); document.documentElement.style.removeProperty("--page-delay"); if (lenis) lenis.start(); });
-}
+
 function onClick(e) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || covered) return;
   const a = e.target.closest && e.target.closest("a[href]");
@@ -69,7 +87,7 @@ function onClick(e) {
     return;
   }
   e.preventDefault(); e.stopImmediatePropagation();
-  cover(labelFor(u.pathname)).then(() => navigate(u.pathname + u.search + u.hash));
+  helix(labelFor(u.pathname), warm(u.pathname), u.pathname + u.search + u.hash);
 }
 
 /* ---------- cursor ring + spotlight ---------- */
@@ -129,6 +147,9 @@ function scanReveals(path) {
 export function start() {
   if (started || calm()) return;
   started = true;
+  const hover = (e) => { const a = e.target.closest && e.target.closest("a[href^='/']"); if (a) { const p = new URL(a.href).pathname; if (!isHub(p) && !/\.\w{2,5}$/.test(p)) warm(p); } };
+  document.addEventListener("pointerover", hover, { passive: true });
+  document.addEventListener("touchstart", hover, { passive: true });
   document.addEventListener("click", onClick, true);
   startCursor();
   startNavHide();
@@ -137,7 +158,7 @@ export function start() {
 export function routeUpdate(location, prev) {
   if (!started) return;
   const path = location.pathname;
-  if (isHub(path)) { stopLenis(); if (curtain) uncover(); return; }
+  if (isHub(path)) { stopLenis(); if (curtain && curtain.out) curtain.out(); return; }
   startLenis().then(() => {
     if (!lenis) return;
     lenis.resize();
@@ -145,6 +166,6 @@ export function routeUpdate(location, prev) {
     if (t) lenis.scrollTo(t, { immediate: true, offset: -90 }); else if (prev) lenis.scrollTo(0, { immediate: true, force: true });
   });
   document.documentElement.dataset.nav = "show";
-  if (covered) requestAnimationFrame(() => requestAnimationFrame(uncover));
+  if (covered) requestAnimationFrame(() => requestAnimationFrame(() => curtain && curtain.out && curtain.out()));
   setTimeout(() => scanReveals(path), covered ? 700 : 120);
 }

@@ -5,7 +5,7 @@ import caseStudies from "../../data/caseStudies";
 import blogPosts from "../../data/blog";
 import recommendations from "../../data/Recommendation";
 import { useReducedMotion } from "framer-motion";
-import { ClipReveal, CountUp, Parallax, Reveal, ScrollMarquee, ScrollWords, SplitReveal } from "../motion/primitives";
+import { ClipReveal, StackItem, CountUp, Parallax, Reveal, ScrollMarquee, ScrollWords, SplitReveal } from "../motion/primitives";
 import { Button } from "./Hero";
 import ScrubsMock from "./ScrubsMock";
 
@@ -209,26 +209,29 @@ export const Work = () => {
   return (
     <section>
       <SectionHead title="Selected work" note="Three systems I led end to end, and what changed." />
-      <ClipReveal>
-        <Card data-spot to={`/case-studies/${lead.slug}/`} className="featured" aria-label={`${lead.title} case study`}>
-          <div className="copy">{body(lead, 0)}</div>
-          {lead.slug === "scrubs-copilot" && (
-            <div className="visual" aria-hidden="true">
-              <ScrubsMock />
-            </div>
-          )}
-        </Card>
-      </ClipReveal>
-      <Grid style={{ marginTop: "1.5rem" }}>
-        {rest.map((s, i) => (
-          <ClipReveal key={s.slug} delay={i * 0.12} style={{ height: "100%" }}>
-            <Card data-spot to={`/case-studies/${s.slug}/`} style={{ height: "100%" }} className={s.demo ? "has-thumb" : undefined}>
-              {s.demo && <img className="thumb" src={s.demo.poster} alt="" loading="lazy" width="384" height="784" />}
-              {body(s, i + 1)}
-            </Card>
-          </ClipReveal>
-        ))}
-      </Grid>
+      {[lead, ...rest].map((s, i) => (
+        <StackItem key={s.slug} index={i} total={3}>
+          <Card
+            data-spot
+            to={`/case-studies/${s.slug}/`}
+            className={i === 0 ? "featured" : s.demo ? "has-thumb" : undefined}
+            style={i === 0 ? undefined : { background: "#0b0d12", minHeight: 360 }}
+            aria-label={`${s.title} case study`}
+          >
+            {i === 0 ? <div className="copy">{body(s, 0)}</div> : (
+              <>
+                {s.demo && <img className="thumb" src={s.demo.poster} alt="" loading="lazy" width="384" height="784" />}
+                {body(s, i)}
+              </>
+            )}
+            {i === 0 && s.slug === "scrubs-copilot" && (
+              <div className="visual" aria-hidden="true">
+                <ScrubsMock />
+              </div>
+            )}
+          </Card>
+        </StackItem>
+      ))}
     </section>
   );
 };
