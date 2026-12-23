@@ -17,6 +17,8 @@ Roles of interest: forward deployed engineer, staff / principal AI platform engi
 ## Agentic development
 - [Warp Factories and the Foreman Problem: running several agents on one codebase](https://bhimeshchauhan.com/blog/#post-15): what a factory is (foreman, workers, blueprints), where it fits in the software lifecycle, and the gotchas of several agents on one repo: a worktree per worker, file ownership decided up front, avoiding duplicated helpers, and one place that decides how many agents exist.
 
+- [Looking after other people's dogs and cats made me a better engineer](https://bhimeshchauhan.com/blog/#post-16): fostering, training, allergies, schedules and adoptions, and where AI helps with the paperwork but not the health decisions.
+
 ## Case studies (shipped work, with measurable outcomes)
 - [Jefferson Fisher launch platform](https://bhimeshchauhan.com/case-studies/jefferson-fisher/): led engineering for a client launch at Rare Days; about $700K USD in total sales in under 48 hours; Next.js, Stripe, queue-protected checkout.
 - [Ask Kindred](https://bhimeshchauhan.com/case-studies/ask-kindred/): production RAG assistant, SDK integration to production for three customer companies, about 200 daily active users; multi-tenant, grounded retrieval with citations.
