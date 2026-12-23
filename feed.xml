@@ -5,6 +5,13 @@
     <link>https://bhimeshchauhan.com/blog/</link>
     <description>Notes on engineering, AI and building products.</description>
     <item>
+      <title>Warp Factories and the Foreman Problem: Running Several Agents on One Codebase</title>
+      <link>https://bhimeshchauhan.com/blog/#post-15</link>
+      <guid isPermaLink="true">https://bhimeshchauhan.com/blog/#post-15</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>What a factory actually is, where it helps across the software lifecycle, and the part nobody documents well: what happens when two agents want the same file.</description>
+    </item>
+    <item>
       <title>I Gave My Portfolio an MCP Server So Your AI Can Read It</title>
       <link>https://bhimeshchauhan.com/blog/#post-14</link>
       <guid isPermaLink="true">https://bhimeshchauhan.com/blog/#post-14</guid>
