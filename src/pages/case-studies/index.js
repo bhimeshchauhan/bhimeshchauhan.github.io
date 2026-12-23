@@ -1,6 +1,7 @@
 import React from "react";
 import Layout from "../../components/layout";
 import CaseStudyCard from "../../components/CaseStudies/CaseStudyCard";
+import { StackItem } from "../../components/motion/primitives";
 import caseStudies from "../../data/caseStudies";
 import {
   CaseStudiesIntro,
@@ -37,8 +38,10 @@ const CaseStudiesPage = () => {
           </p>
         </CaseStudiesIntro>
         <CaseStudyGrid>
-          {caseStudies.map((study) => (
-            <CaseStudyCard key={study.slug} study={study} />
+          {caseStudies.map((study, i) => (
+            <StackItem key={study.slug} index={i} total={caseStudies.length}>
+              <CaseStudyCard study={study} />
+            </StackItem>
           ))}
         </CaseStudyGrid>
       </CaseStudiesWrapper>

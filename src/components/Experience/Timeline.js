@@ -107,7 +107,7 @@ export default function Timeline({ jobs }) {
         <AnimatePresence mode="wait">
           <motion.div key={job.id} className="tl-who" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.35, ease: EASE }}>
             <div className="tl-count"><b>{String(active + 1).padStart(2, "0")}</b>/ {String(n).padStart(2, "0")}</div>
-            <div className="tl-logo"><img className={MODE[job.name] || ""} src={job.logo} alt="" /></div>
+            <div className="tl-logo"><img className={MODE[job.name] || ""} src={job.logo} alt={`${job.name} logo`} /></div>
             <div className="tl-range" style={{ color: `hsl(${hue(active)},85%,72%)` }}>{job.dated}</div>
             {job.companyLink ? <a className="tl-co" href={job.companyLink}>{job.name} ↗</a> : <span className="tl-co">{job.name}</span>}
           </motion.div>

@@ -95,17 +95,23 @@ export const ScrollProgress = () => {
 const OUT_EXPO = [0.16, 1, 0.3, 1];
 
 // Headline whose words rise out of a mask, staggered, when it scrolls into view. Renders plain text for screen readers.
-export const SplitReveal = ({ text, as = "h2", delay = 0, stagger = 0.055, ...rest }) => {
+export const SplitReveal = ({ text, as = "h2", delay = 0, stagger = 0.055, chars = false, ...rest }) => {
   const Comp = motion[as];
   return (
-    <Comp aria-label={text} initial="hide" whileInView="show" viewport={{ once: true, margin: "-10%" }} transition={{ staggerChildren: stagger, delayChildren: delay }} {...rest}>
+    <Comp aria-label={text} initial="hide" whileInView="show" viewport={{ once: true, margin: "-10%" }} transition={{ staggerChildren: chars ? 0.02 : stagger, delayChildren: delay }} {...rest}>
       {text.split(" ").map((w, i) => (
-        <span aria-hidden="true" key={i} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top", padding: "0 0.04em 0.14em", margin: "0 -0.04em -0.14em" }}>
-          <motion.span style={{ display: "inline-block" }} variants={{ hide: { y: "115%", rotate: 4 }, show: { y: 0, rotate: 0, transition: { duration: 1, ease: OUT_EXPO } } }}>
-            {w}
-          </motion.span>
+        <React.Fragment key={i}>
+          <span aria-hidden="true" style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top", padding: "0 0.04em 0.14em", margin: "0 -0.04em -0.14em" }}>
+            {chars ? [...w].map((c, k) => (
+              <motion.span key={k} style={{ display: "inline-block" }} variants={{ hide: { y: "115%" }, show: { y: 0, transition: { duration: 0.8, ease: OUT_EXPO } } }}>{c}</motion.span>
+            )) : (
+              <motion.span style={{ display: "inline-block" }} variants={{ hide: { y: "115%", rotate: 4 }, show: { y: 0, rotate: 0, transition: { duration: 1, ease: OUT_EXPO } } }}>
+                {w}
+              </motion.span>
+            )}
+          </span>
           {" "}
-        </span>
+        </React.Fragment>
       ))}
     </Comp>
   );

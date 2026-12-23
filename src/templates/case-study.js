@@ -4,7 +4,8 @@ import CaseStudyDetail from "../components/CaseStudies/CaseStudyDetail";
 import caseStudies from "../data/caseStudies";
 
 const CaseStudyTemplate = ({ pageContext }) => {
-  const study = caseStudies.find(({ slug }) => slug === pageContext.slug);
+  const index = caseStudies.findIndex(({ slug }) => slug === pageContext.slug);
+  const study = caseStudies[index];
 
   if (!study) {
     return null;
@@ -46,7 +47,7 @@ const CaseStudyTemplate = ({ pageContext }) => {
         structuredData
       }}
     >
-      <CaseStudyDetail study={study} />
+      <CaseStudyDetail study={study} index={index} prev={caseStudies[index - 1]} next={caseStudies[index + 1]} />
     </Layout>
   );
 };

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "gatsby";
 import {
+  Adjacent,
   ArchitectureList,
   Breadcrumb,
   DetailColumns,
@@ -52,7 +53,7 @@ const Flow = ({ study }) => {
   );
 };
 
-const CaseStudyDetail = ({ study }) => (
+const CaseStudyDetail = ({ study, index = 0, prev, next }) => (
   <DetailShell>
     <Breadcrumb as={Link} to="/case-studies/">
       ← All case studies
@@ -60,7 +61,8 @@ const CaseStudyDetail = ({ study }) => (
     <header>
       <Eyebrow>{study.label}</Eyebrow>
       <h1>{study.title}</h1>
-      <DetailSummary>{study.summary}</DetailSummary>
+      {study.keyResult && <p className="key-stat">{study.keyResult}</p>}
+      <DetailSummary style={{ marginTop: "1.4rem" }}>{study.summary}</DetailSummary>
     </header>
 
     <MetaStrip aria-label="Case study facts">
@@ -175,6 +177,10 @@ const CaseStudyDetail = ({ study }) => (
       </TagList>
     </DetailSection>
 
+    <Adjacent aria-label="More case studies">
+      {prev ? <Link to={`/case-studies/${prev.slug}/`}><small>← Previous</small><strong>{prev.title}</strong></Link> : <span />}
+      {next ? <Link className="next" to={`/case-studies/${next.slug}/`}><small>Next →</small><strong>{next.title}</strong></Link> : <span />}
+    </Adjacent>
     <DetailFooter>
       <Breadcrumb as={Link} to="/case-studies/">
         Explore all case studies →
