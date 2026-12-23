@@ -28,8 +28,8 @@ const Wrapper = styled.div`
   flex-direction: column;
   overflow-x: clip;
   /* Page entrance is a CSS animation, not Framer Motion: it runs from the first paint, so the content is never server-rendered at opacity 0 and held hidden until JS hydrates. */
-  > main { animation: page-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; flex: 1; position: relative; z-index: 1; }
-  @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+  > main { animation: page-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--page-delay, 0s) both; flex: 1; position: relative; z-index: 1; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(40px); } }
   > nav, > footer { position: relative; z-index: 1; }
 `;
 

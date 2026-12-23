@@ -5,7 +5,7 @@ import caseStudies from "../../data/caseStudies";
 import blogPosts from "../../data/blog";
 import recommendations from "../../data/Recommendation";
 import { useReducedMotion } from "framer-motion";
-import { Reveal } from "../motion/primitives";
+import { ClipReveal, CountUp, Parallax, Reveal, ScrollMarquee, ScrollWords, SplitReveal } from "../motion/primitives";
 import { Button } from "./Hero";
 import ScrubsMock from "./ScrubsMock";
 
@@ -55,7 +55,7 @@ export const Stats = () => (
     {STATS.map((s, i) => (
       <Reveal as="li" key={s.label} delay={i * 0.08}>
         <strong>
-          {s.prefix}{s.to}{s.suffix}
+          <CountUp to={s.to} prefix={s.prefix} suffix={s.suffix} />
         </strong>
         <span>{s.label}</span>
       </Reveal>
@@ -87,12 +87,10 @@ const Head = styled.div`
   }
 `;
 const SectionHead = ({ title, note }) => (
-  <Reveal>
-    <Head>
-      <h2>{title}</h2>
-      <p>{note}</p>
-    </Head>
-  </Reveal>
+  <Head>
+    <SplitReveal text={title} />
+    <Reveal delay={0.25} y={16}><p>{note}</p></Reveal>
+  </Head>
 );
 
 const Grid = styled.div`
@@ -211,8 +209,8 @@ export const Work = () => {
   return (
     <section>
       <SectionHead title="Selected work" note="Three systems I led end to end, and what changed." />
-      <Reveal>
-        <Card to={`/case-studies/${lead.slug}/`} className="featured" aria-label={`${lead.title} case study`}>
+      <ClipReveal>
+        <Card data-spot to={`/case-studies/${lead.slug}/`} className="featured" aria-label={`${lead.title} case study`}>
           <div className="copy">{body(lead, 0)}</div>
           {lead.slug === "scrubs-copilot" && (
             <div className="visual" aria-hidden="true">
@@ -220,15 +218,15 @@ export const Work = () => {
             </div>
           )}
         </Card>
-      </Reveal>
+      </ClipReveal>
       <Grid style={{ marginTop: "1.5rem" }}>
         {rest.map((s, i) => (
-          <Reveal key={s.slug} delay={i * 0.1}>
-            <Card to={`/case-studies/${s.slug}/`} style={{ height: "100%" }} className={s.demo ? "has-thumb" : undefined}>
+          <ClipReveal key={s.slug} delay={i * 0.12} style={{ height: "100%" }}>
+            <Card data-spot to={`/case-studies/${s.slug}/`} style={{ height: "100%" }} className={s.demo ? "has-thumb" : undefined}>
               {s.demo && <img className="thumb" src={s.demo.poster} alt="" loading="lazy" width="384" height="784" />}
               {body(s, i + 1)}
             </Card>
-          </Reveal>
+          </ClipReveal>
         ))}
       </Grid>
     </section>
@@ -342,9 +340,9 @@ export const Contact = () => {
         </div>
       </Reveal>
       {!reduce && (
-        <div className="art" aria-hidden="true">
+        <Parallax speed={50} className="art" aria-hidden="true">
           <img src="/coding.webp" alt="" width="800" height="600" loading="lazy" decoding="async" />
-        </div>
+        </Parallax>
       )}
     </Cta>
   );
@@ -388,7 +386,7 @@ export const Quote = () => {
       <Reveal>
         <figure style={{ margin: 0 }}>
           <blockquote>
-            <p>“{EXCERPT}”</p>
+            <ScrollWords text={`“${EXCERPT}”`} />
           </blockquote>
           <figcaption>
             {r.name}, {r.designation}

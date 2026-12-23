@@ -1,5 +1,72 @@
 export default [
     {
+        id: 15,
+        author: "Bhimesh Chauhan",
+        panelImageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=70",
+        title: "Warp Factories and the Foreman Problem: Running Several Agents on One Codebase",
+        tagLine: "What a factory actually is, where it helps across the software lifecycle, and the part nobody documents well: what happens when two agents want the same file.",
+        dated: "22nd December, 2026 - Canada",
+        description: [
+            ['h3', "First, what I mean by a factory"],
+            ['p', [
+                ['normal', "I keep seeing people use \"agent\" for everything, so let me be specific. A single coding agent is one worker with one context window doing one job. A factory, at least the way Warp describes it in their docs, is the thing around the workers. It takes a piece of work from somewhere your team already lives (Slack, GitHub, Linear, Jira), hands it to the right agent, and gets a pull request back for a person to look at."]
+            ]],
+            ['p', [
+                ['normal', "The vocabulary is small. There is a "], ['code', "foreman"], ['normal', " that coordinates the top-level flow: it sends requests to workers, passes their questions to you, passes your answers back, and returns the result. There are "], ['code', "workers"], ['normal', ", which are just configured agents with a role. And there are "], ['code', "blueprints"], ['normal', ", which define the stages and, importantly, where a human has to make a call. A work item is one request, and it keeps its original context no matter how many workers touch it."]
+            ]],
+            ['p', [
+                ['normal', "One caveat before I go on. Warp's own material says Factories is in a closed beta, and nearly everything I could find about it was written by Warp or by comparison sites with something to sell. I'm reading their docs, not reporting a year of production use. Where I'm giving opinion instead of documentation, I'll say so."]
+            ]],
+            ['h3', "Where it fits in the lifecycle"],
+            ['p', [
+                ['normal', "The default blueprint walks through research, triage, planning, implementation, security checks and review. That is a decent picture of the software lifecycle, and it's why I think the idea is sound. Most of the pain in using one agent is that you ask it to be the analyst, the engineer and the reviewer in a single long conversation, and it gets worse at all three as the context fills up. Splitting by stage gives each worker a short, focused job and a clean handoff."]
+            ]],
+            ['p', [
+                ['normal', "The plan-review gate is my favorite part. The factory stops after planning and waits for you. That is cheap for a human to do (read a plan, say yes or no) and it is the single most expensive mistake to skip, because a wrong plan executed perfectly is still wrong. Also worth noting: the docs say workflow policy does not grant merge access. Your repository permissions and branch protection still decide what lands. I like that. The agents do not get to promote themselves."]
+            ]],
+            ['h3', "The part I care about: two agents, one codebase"],
+            ['p', [
+                ['normal', "Here's the honest bit. I went looking in the docs for how concurrent workers avoid stepping on each other, meaning branches, worktrees, locks, anything. I didn't find it documented. The foreman relays messages and shared context rides along with the work item, but I couldn't find a statement about conflict handling between workers editing the same repo at once. Maybe it exists and I missed it, maybe it's beta. Either way, you shouldn't assume it's handled for you."]
+            ]],
+            ['p', [
+                ['normal', "So this is what I'd do myself, and it applies to any multi-agent setup, Warp or not."]
+            ]],
+            ['h3', "Give every worker its own sandbox"],
+            ['p', [
+                ['normal', "One branch per worker, ideally one git worktree per worker, so two agents are never writing into the same working directory. Shared working trees are where the confusing failures come from: agent A runs the tests, agent B has half-edited a file, A's tests fail, and A \"fixes\" code that was never broken. Everything gets noisier and nobody can tell why. Separate checkouts remove that whole class of problem for the price of a bit of disk."]
+            ]],
+            ['h3', "Split by file ownership, not by task title"],
+            ['p', [
+                ['normal', "The foreman should decide who owns what before anyone starts. \"Build the API\" and \"build the UI\" sound independent until you realise both need to change the same types file. If the plan says which files or modules each worker may touch, and says who owns the shared ones, most collisions never happen. If two work items need the same area, that is the foreman's signal to serialize them or merge them into one item, not to let both run and sort it out in review."]
+            ]],
+            ['h3', "Stop agents from reinventing the wheel"],
+            ['p', [
+                ['normal', "This is the one that bites quietly. Worker one writes a date-formatting helper. Worker two, working in parallel, has no idea, and writes its own. Both pass. You now have two helpers and a reviewer who has to notice. A few things help. Put the plan, and the list of helpers and modules the plan intends to add, somewhere every worker can read before it writes. Tell workers to search the repo for an existing utility before creating one. And have the review stage specifically look for duplicated behaviour, because that is a different question from \"does this code work\"."]
+            ]],
+            ['h3', "Sub-agents, waiting, and asking the foreman"],
+            ['p', [
+                ['normal', "You asked about a worker spawning its own helpers while it waits, and about a worker going back to the foreman to ask for another agent. The docs describe the foreman sending requests to workers. I didn't find a documented way for a worker to spawn peers on its own, so I'd treat that as something to design, not something you get."]
+            ]],
+            ['p', [
+                ['normal', "My view is that you want one place that decides how many agents exist. If workers can spawn workers freely, you get fan-out nobody planned: cost climbs, two of them pick the same subproblem, and you can't answer \"what is running right now\". The cleaner rule is that a worker which discovers more work, or notices that its task overlaps with another worker's, stops and tells the foreman. The foreman decides: spawn a new worker, queue it behind the current one, or tell the second worker the first already has it. Waiting is fine. A blocked worker that reports \"I'm waiting on X\" is far better than one that quietly starts doing X itself."]
+            ]],
+            ['p', [
+                ['normal', "The exception is small, throwaway helpers inside a single worker's own run, like asking a sub-agent to go read a big file and summarise it. Those don't write to the repo, so they can't collide. Reading in parallel is cheap and safe. Writing in parallel is where you need rules."]
+            ]],
+            ['h3', "Other gotchas I'd plan for"],
+            ['p', [
+                ['normal', "Cost is not linear. Five agents is not five times the spend, it's more, because each one re-reads the same context. Sizing matters too: Warp's guidance is one factory per product group of repos, not several factories splitting the same repos by team. And secrets. Cloud workers can't use your personal Claude or ChatGPT login, so you'll be on team-managed keys or Warp's models, which is a billing and data-retention conversation to have before you point it at anything sensitive. Their docs say as much."]
+            ]],
+            ['h3', "Where I land"],
+            ['p', [
+                ['normal', "Factories feel like the right shape: a coordinator, specialised workers, human gates at the expensive decisions, and permissions that stay with the repo. What I'd want to see before trusting it with a busy codebase is how it behaves when two work items collide, because that's the situation that separates a demo from a tool. If you try it, start with a small, boring change, like their docs suggest, and watch what happens when you hand it two overlapping tickets on purpose."]
+            ]],
+            ['p', [
+                ['normal', "Sources: Warp's Factories docs (docs.warp.dev/factories) and their article on multi-agent orchestration (warp.dev/articles/multi-agent-orchestration-explained)."]
+            ]]
+        ]
+    },
+    {
         id: 14,
         author: "Bhimesh Chauhan",
         panelImageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=70",

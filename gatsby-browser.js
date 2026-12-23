@@ -3,6 +3,7 @@ import Addons from "./src/hub/Addons";
 import { track } from "./src/utils/track";
 import { coverStart, reveal } from "./src/hub/transitions";
 import { BOOKING_URL } from "./src/utils/connect";
+import { start as startMotion, routeUpdate as motionRoute } from "./src/utils/siteMotion";
 
 // Which outbound/contact clicks count as conversions. Event names only: no personal data is sent.
 const EVENTS = [
@@ -15,6 +16,7 @@ const EVENTS = [
 ];
 
 export const onClientEntry = () => {
+  startMotion();
   document.addEventListener(
     "click",
     (e) => {
@@ -39,7 +41,8 @@ export const wrapRootElement = ({ element }) => (
 );
 // route-aware page transitions inside /ash (see src/hub/transitions.js)
 export const onPreRouteUpdate = ({ location, prevLocation }) => { coverStart(prevLocation && prevLocation.pathname, location.pathname); };
-export const onRouteUpdate = ({ location }) => {
+export const onRouteUpdate = ({ location, prevLocation }) => {
+  motionRoute(location, prevLocation);
   reveal();
   window.dispatchEvent(new CustomEvent("ash-route", { detail: location.pathname }));
 };

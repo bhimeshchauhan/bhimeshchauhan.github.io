@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "gatsby";
 import styled from "styled-components";
+import { Magnetic, Parallax, ScrollAway } from "../motion/primitives";
 
 // Entrance animations are CSS, not Framer Motion, so the name and portrait are never server-rendered hidden and held back until JS hydrates.
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -48,7 +49,7 @@ const Title = styled.h1`
     padding-bottom: 0.08em;
   }
   .ln > span {
-    animation: line-up 0.9s ${EASE} both;
+    animation: line-up 1.1s ${EASE} var(--page-delay, 0s) both;
     display: block;
   }
   @keyframes line-up {
@@ -137,7 +138,7 @@ const TextLink = styled.a`
 `;
 
 const Portrait = styled.figure`
-  animation: portrait-in 0.9s ${EASE} 0.3s both;
+  animation: portrait-in 1.1s ${EASE} calc(var(--page-delay, 0s) + 0.3s) both;
   margin: 0 auto;
   max-width: 480px;
   position: relative;
@@ -160,13 +161,13 @@ const Portrait = styled.figure`
 
 const Line = ({ children, delay, className }) => (
   <span className="ln">
-    <span className={className} style={{ animationDelay: `${delay}s` }}>{children}</span>
+    <span className={className} style={{ animationDelay: `calc(var(--page-delay, 0s) + ${delay}s)` }}>{children}</span>
   </span>
 );
 
 const Hero = () => (
   <Section>
-    <div className="content">
+    <ScrollAway className="content">
       <Eyebrow>Updated {UPDATED}</Eyebrow>
       <Title>
         <Line delay={0.1}>Bhimesh</Line>
@@ -180,15 +181,15 @@ const Hero = () => (
         Currently <b>Lead Software Engineer at Rare Days</b>
       </Now>
       <Actions>
-        <Button as={Link} to="/case-studies/" className="primary">View case studies →</Button>
+        <Magnetic strength={0.25}><Button as={Link} to="/case-studies/" className="primary">View case studies →</Button></Magnetic>
         <Button href="/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</Button>
         <TextLink as={Link} to="/hire/#fit">Role fit →</TextLink>
         <TextLink href="https://github.com/bhimeshchauhan" target="_blank" rel="noopener noreferrer">GitHub ↗</TextLink>
       </Actions>
-    </div>
-    <Portrait>
+    </ScrollAway>
+    <Parallax speed={45}><Portrait>
       <img src="/me-cutout.webp" alt="Portrait of Bhimesh Chauhan" width="800" height="800" fetchpriority="high" />
-    </Portrait>
+    </Portrait></Parallax>
   </Section>
 );
 
