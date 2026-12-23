@@ -67,6 +67,63 @@ export default [
         ]
     },
     {
+        id: 16,
+        author: "Bhimesh Chauhan",
+        panelImageUrl: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=70",
+        title: "Looking After Other People's Dogs and Cats Made Me a Better Engineer",
+        tagLine: "Schedules, allergies, training, fostering and adoptions: what animals taught me about systems, and the small ways I let AI help.",
+        dated: "21st November, 2026 - Canada",
+        description: [
+            ['h3', "Every animal is a different spec"],
+            ['p', [
+                ['normal', "I have looked after a lot of dogs and cats, of all sorts of breeds and temperaments. Some I raised, some I fostered, some were with me only until they found a home. The first thing it teaches you is that there is no default animal. A young, high-energy dog and an old, anxious cat do not share a single assumption about food, sleep, noise or company. If you treat them the same, someone suffers, and it is usually the one who cannot tell you."]
+            ]],
+            ['p', [
+                ['normal', "Anyone who has built software for more than one customer knows this feeling. The requirements are never the same twice, and the person who looks confident about the general case is the one who gets surprised by the specific one."]
+            ]],
+            ['h3', "The schedule is the job"],
+            ['p', [
+                ['normal', "People imagine the hard part is the affection. It is the schedule. Feeding times, walks, medication, litter, grooming, vet appointments, vaccinations coming due. Each animal has its own rhythm and they overlap in ways that make a mess of a normal day. Miss one and the effects show up later, in a stomach, in a mood, in a chewed shoe."]
+            ]],
+            ['p', [
+                ['normal', "What I learned is that a routine only works if it is written down and boring. Anything that lives in my head fails the first busy week. That is also, not by accident, the reason I like runbooks and checklists at work."]
+            ]],
+            ['h3', "Allergies made me write everything down"],
+            ['p', [
+                ['normal', "Food and environmental allergies are where memory stops being good enough. Which food caused the itching, which treat is safe, which cleaning product to avoid, what the vet said last time. When an animal moves from one home to another, that knowledge either travels with them or it is lost, and losing it can make them sick all over again."]
+            ]],
+            ['p', [
+                ['normal', "So every animal got a plain page of notes: what they eat, what they cannot, what they are scared of, what calms them down, and what to watch for. It is the same instinct as a good README. Write it for whoever picks this up next, because that person might be you in six months with no memory of today."]
+            ]],
+            ['h3', "Training is a feedback loop"],
+            ['p', [
+                ['normal', "Training is where animals are most honest with you. You do not get to explain. You change something, you watch what happens, and you adjust. Short sessions beat long ones. Consistency beats cleverness. If a dog does not understand, the instruction is the problem, not the dog."]
+            ]],
+            ['p', [
+                ['normal', "I think about that every time a user does not understand something I built. The bug is rarely the user."]
+            ]],
+            ['h3', "Fostering and adoption are handoffs"],
+            ['p', [
+                ['normal', "Fostering is a handoff by design. You take an animal in, you learn who they are, and then your job is to make the next home succeed. That means telling the truth about them: the good, the quirks, and the things a new family needs to prepare for. An adoption that starts from an inflated description tends to come back."]
+            ]],
+            ['p', [
+                ['normal', "It is the cleanest lesson in documentation I know. A handoff is only as good as what you were honest enough to put in it."]
+            ]],
+            ['h3', "Where I let AI help"],
+            ['p', [
+                ['normal', "I use AI for the boring, structured parts. Turning a messy week of feeding and medication into a clear schedule. Keeping each animal's notes tidy and consistent, including the allergy list. Drafting a training plan I can adjust as I see how the animal responds. Writing an honest description of an animal for an adoption listing, and cleaning up updates for the people involved. It is good at taking my scattered notes and giving them shape, and it does not get tired of the fifth rewrite."]
+            ]],
+            ['h3', "Where I do not"],
+            ['p', [
+                ['normal', "I do not let it decide anything about an animal's health. It can help me write down my questions before a vet visit, and it can explain a term afterwards, but diagnosis, doses and whether something is an emergency belong to a vet. It can also sound completely sure while being wrong, which is the worst combination when the patient cannot speak up. Anything that matters, I check with a person who is trained to answer it."]
+            ]],
+            ['h3', "What it changed at work"],
+            ['p', [
+                ['normal', "Caring for animals is mostly attention, consistency and clear handoffs, with the occasional urgent call you have to get right. That turns out to be most of engineering too. The AI is useful in both places for the same reason: it is good at structure and bad at responsibility. The responsibility stays with me."]
+            ]]
+        ]
+    },
+    {
         id: 14,
         author: "Bhimesh Chauhan",
         panelImageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=70",
