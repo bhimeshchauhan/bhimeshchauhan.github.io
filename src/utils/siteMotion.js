@@ -1,7 +1,7 @@
 import { navigate } from "gatsby";
 
 // Site-wide motion for the public pages (never /ash, which has its own transitions in src/hub). Browser only; every piece is skipped for
-// reduced-motion. Pieces: Lenis smooth scroll, a DNA-helix page transition, a cursor ring, hover spotlight, nav that hides on scroll down, and
+// reduced-motion. Pieces: Lenis smooth scroll, a calm wipe page transition, a cursor ring, hover spotlight, nav that hides on scroll down, and
 // a one-shot reveal for headings/images below the fold on pages that do not animate themselves.
 const isHub = (p) => /^\/ash(\/|$)/.test(p || "");
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,9 +9,6 @@ const fine = () => window.matchMedia("(hover: hover) and (pointer: fine)").match
 const OUT = "cubic-bezier(.22,1,.36,1)";
 
 let curtain = null, covered = false, safety = 0, io = null, lenis = null, started = false;
-const clamp = (v) => Math.max(0, Math.min(1, v));
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const tween = (ms, fn) => new Promise((res) => { const t0 = performance.now(); const f = (n) => { const k = clamp((n - t0) / ms); fn(ease(k)); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
 
 // Gatsby only prefetches in production builds; in dev (and on a cold link) the next page's code loads after the click. Start it earlier.
 const warmed = new Set();
@@ -28,51 +25,41 @@ async function startLenis() {
 }
 function stopLenis() { if (lenis) { lenis.destroy(); lenis = null; window.__lenis = null; } }
 
-/* ---------- the one page transition: a DNA helix ----------
-   Two glowing strands twist across the screen left to right; rungs between them grow until the columns fill the page. The next page loads
-   underneath (in parallel with the cover), then the same sweep, left to right, opens the columns again. One canvas, no DOM per element. */
-function helix(label, loaded, href) {
-  const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cv = document.createElement("canvas");
-  cv.className = "hx"; cv.setAttribute("aria-hidden", "true");
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const N = Math.ceil(W / (W < 700 ? 12 : 16)), cw = W / N, cy = H / 2, SP = 0.55, A = Math.min(H * 0.34, 260);
-  const tag = `> ${label}`.toUpperCase();
-  const draw = (p, rev) => {
-    g.clearRect(0, 0, W, H);
-    const time = performance.now() * 0.007, ya = [], yb = [], al = [], dp = [];
-    for (let i = 0; i < N; i++) {
-      const sw = rev ? 1 - i / N : i / N, L = clamp(p * (1 + SP) - sw * SP);
-      if (L <= 0) { al.push(0); ya.push(cy); yb.push(cy); dp.push(0); continue; }
-      const x = i * cw, th = i * 0.36 + time, sn = Math.sin(th), b = clamp((L - 0.5) / 0.5);
-      if (b > 0) { const h = (A * L * (1 - b) + (H / 2 + 2) * b); g.globalAlpha = b; g.fillStyle = "#07080c"; g.fillRect(x, cy - h, cw + 1, h * 2); }
-      const amp = A * Math.min(1, L * 1.6) * (1 - b), a = (1 - b);
-      ya.push(cy + sn * amp); yb.push(cy - sn * amp); al.push(a); dp.push(Math.cos(th));
-      if (a > 0 && i % 2 === 0) { g.globalAlpha = a * 0.55; g.strokeStyle = "rgba(190,200,255,.55)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + cw / 2, cy + sn * amp); g.lineTo(x + cw / 2, cy - sn * amp); g.stroke(); }
-    }
-    for (const [ys, col] of [[ya, "#ffb454"], [yb, "#7c8cff"]]) {
-      for (const [w, o] of [[7, 0.12], [2, 1]]) {
-        g.lineWidth = w; g.strokeStyle = col; g.beginPath(); let on = false;
-        for (let i = 0; i < N; i++) { const a = al[i]; if (a <= 0.02) { on = false; continue; } g.globalAlpha = a * o; const x = i * cw + cw / 2; if (!on) { g.moveTo(x, ys[i]); on = true; } else g.lineTo(x, ys[i]); }
-        g.stroke();
-      }
-      g.fillStyle = col;
-      for (let i = 0; i < N; i += 2) { if (al[i] > 0.02) { g.globalAlpha = al[i]; g.beginPath(); g.arc(i * cw + cw / 2, ys[i], 2.4 + dp[i] * (ys === ya ? 1.4 : -1.4), 0, 6.3); g.fill(); } }
-    }
-    g.globalAlpha = 1;
-    if (p > 0.92 && !rev) { g.fillStyle = `rgba(255,180,84,${clamp((p - 0.92) / 0.08)})`; g.font = "600 15px ui-monospace,SFMono-Regular,Menlo,monospace"; g.textAlign = "center"; g.fillText(tag, W / 2, cy + 5); }
-  };
+/* ---------- the one page transition: a halftone dot wipe ----------
+   Echoes the dotted mark in the nav. A diagonal wave of dots grows until they merge into a solid page: amber dots lead, a dark layer follows
+   just behind, and the "B" monogram and the destination's name sit on top. Once the next page has loaded underneath the dots shrink away
+   again. Two masked layers animated with CSS custom properties (@property in index.css), so there is no canvas and no per-dot element. */
+const EASE = "cubic-bezier(.65,0,.35,1)";
+function wipe(label, loaded, href) {
+  const el = document.createElement("div");
+  el.className = "pt"; el.setAttribute("aria-hidden", "true");
+  const safeLabel = label.replace(/[<>&]/g, "");
+  const path = href.split("#")[0].split("?")[0].replace(/[<>&"]/g, "");
+  const mark = '<svg class="pt-b" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#ffb454"/><path fill="#07080c" fill-rule="evenodd" d="M9 6h8.5c3.9 0 6.2 2 6.2 5.1 0 2.1-1.1 3.6-2.9 4.3 2.4.6 3.8 2.3 3.8 4.8 0 3.5-2.7 5.8-7 5.8H9zm4.2 3.6V14h3.7c1.7 0 2.7-.8 2.7-2.2s-1-2.2-2.7-2.2zm0 7.8v5h4.2c1.9 0 3-.9 3-2.5s-1.1-2.5-3-2.5z"/></svg>';
+  el.innerHTML = `<i class="pt-l pt-a"></i><i class="pt-l pt-d"></i><div class="pt-c">${mark}<span class="pt-label"><b>${safeLabel}</b></span><span class="pt-path">${path}</span></div>`;
   clearTimeout(safety);
   if (curtain) curtain.remove();
-  curtain = cv; covered = true;
-  document.documentElement.style.setProperty("--page-delay", "0.18s");
-  document.body.appendChild(cv);
+  curtain = el; covered = true;
+  document.documentElement.style.setProperty("--page-delay", "0.25s");
+  document.body.appendChild(el);
   if (lenis) lenis.stop();
-  const done = () => { cv.remove(); if (curtain === cv) curtain = null; covered = false; document.documentElement.style.removeProperty("--page-delay"); if (lenis) lenis.start(); };
-  cv.out = () => tween(420, (k) => draw(1 - k, true)).then(done);
-  safety = setTimeout(() => cv.out(), 4000); // never leave the page blocked if navigation stalls
-  Promise.all([tween(380, (k) => draw(k, false)), loaded]).catch(() => {}).then(() => navigate(href));
+  const [amber, dark] = el.querySelectorAll(".pt-l");
+  const from = { "--r": "0px", "--p": "-30%" }, to = { "--r": "23px", "--p": "100%" };
+  const done = () => { el.remove(); if (curtain === el) curtain = null; covered = false; document.documentElement.style.removeProperty("--page-delay"); if (lenis) lenis.start(); };
+  const a1 = amber.animate([from, to], { duration: 620, easing: EASE, fill: "forwards" });
+  const a2 = dark.animate([from, to], { duration: 620, delay: 110, easing: EASE, fill: "forwards" });
+  const c = el.querySelector(".pt-c");
+  c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 380, fill: "both" });
+  el.querySelector(".pt-b").animate([{ transform: "scale(.7) rotate(-8deg)" }, { transform: "none" }], { duration: 620, delay: 340, easing: OUT, fill: "backwards" });
+  el.querySelector(".pt-label b").animate([{ transform: "translateY(115%)" }, { transform: "translateY(0)" }], { duration: 640, delay: 400, easing: OUT, fill: "backwards" });
+  el.out = () => {
+    c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+    const b1 = dark.animate([to, from], { duration: 560, easing: EASE, fill: "forwards" });
+    const b2 = amber.animate([to, from], { duration: 560, delay: 110, easing: EASE, fill: "forwards" });
+    return Promise.all([b1.finished, b2.finished]).catch(() => {}).then(done);
+  };
+  safety = setTimeout(() => el.out(), 2900); // hard stop: the whole transition never outlasts ~3s, whatever the network does
+  Promise.all([a1.finished, a2.finished, Promise.race([loaded, new Promise((r) => setTimeout(r, 1200))]), new Promise((r) => setTimeout(r, 260))]).catch(() => {}).then(() => navigate(href));
 }
 
 function onClick(e) {
@@ -87,7 +74,7 @@ function onClick(e) {
     return;
   }
   e.preventDefault(); e.stopImmediatePropagation();
-  helix(labelFor(u.pathname), warm(u.pathname), u.pathname + u.search + u.hash);
+  wipe(labelFor(u.pathname), warm(u.pathname), u.pathname + u.search + u.hash);
 }
 
 /* ---------- cursor ring + spotlight ---------- */
