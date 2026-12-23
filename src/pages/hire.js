@@ -1,3 +1,4 @@
+import { postPath } from "../utils/blogPosts";
 import React from "react";
 import styled from "styled-components";
 import { Link } from "gatsby";
@@ -35,7 +36,7 @@ const roles = [
       ["Wrangle platform: 1,000+ automated tests, 46 migrations, 3 automated deploy pipelines (counted from the repository).", "/case-studies/wrangle/"],
       ["BenchSci: AI pipelines over 100K+ research artifacts, about 60% less manual curation, plus lineage and auditability practices.", "/experience/"],
       ["Every case study documents its design decisions and reliability approach.", "/case-studies/"],
-      ["Wrote up how I balance customer requests, timeline and stakeholder expectations (VP Engineering, CTO, CEO) across several projects.", "/blog/#post-9"]
+      ["Wrote up how I balance customer requests, timeline and stakeholder expectations (VP Engineering, CTO, CEO) across several projects.", postPath(9)]
     ],
     keywords: "staff engineer, principal engineer, AI platform, architecture, multi-tenant, reliability, evals, RAG, observability"
   },
@@ -47,7 +48,7 @@ const roles = [
       ["Led teams of 4–5 engineers and designers across Scrubs Co-Pilot, the Jefferson Fisher launch, Ask Kindred and Wrangle.", "/case-studies/"],
       ["Set the technical roadmap from MVP through production, balancing clinical quality, security and reliability.", "/experience/"],
       ["Mentored engineers at Rare Days; led a cross-functional team at Preply serving 80K learners.", "/experience/"],
-      ["Wrote up how I balance customer requests, timeline and stakeholder expectations (VP Engineering, CTO, CEO) across several projects.", "/blog/#post-9"]
+      ["Wrote up how I balance customer requests, timeline and stakeholder expectations (VP Engineering, CTO, CEO) across several projects.", postPath(9)]
     ],
     keywords: "lead engineer, founding engineer, CTO, engineering lead, technical leadership, hiring and mentoring"
   }

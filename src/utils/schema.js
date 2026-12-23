@@ -52,7 +52,8 @@ export const blogSchema = (posts) => ({
     "@type": "BlogPosting",
     headline: p.title,
     description: p.tagLine,
-    url: `${SITE}/blog/#post-${p.id}`,
+    url: `${SITE}${p.path}`,
+    datePublished: p.iso,
     author: { "@id": personId }
   }))
 });

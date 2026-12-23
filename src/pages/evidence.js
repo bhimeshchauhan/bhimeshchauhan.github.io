@@ -1,3 +1,4 @@
+import { postPath } from "../utils/blogPosts";
 import React from "react";
 import { Link } from "gatsby";
 import styled from "styled-components";
@@ -165,7 +166,7 @@ const Evidence = () => (
         <h2>Inspect it</h2>
         <ul>
           <li><a href={`${REPO}/backend/scripts/retrieval_eval.py`} target="_blank" rel="noopener noreferrer">The check</a>, the <a href={`${REPO}/backend/scripts/retrieval_eval_holdout.json`} target="_blank" rel="noopener noreferrer">fresh question set</a> and the <a href={`${REPO}/scripts/build-rag-chunks.cjs`} target="_blank" rel="noopener noreferrer">indexer</a>.</li>
-          <li>The story of how I found and fixed the problem: <Link to="/blog/#post-13">My portfolio assistant was retrieving code. I measured it, then fixed it.</Link></li>
+          <li>The story of how I found and fixed the problem: <Link to={postPath(13)}>My portfolio assistant was retrieving code. I measured it, then fixed it.</Link></li>
           <li>The system it measures: <Link to="/case-studies/rag-portfolio-assistant/">RAG Portfolio Assistant</Link>. Ask the assistant on this page anything and open "How this answer was made" under its reply to see what it retrieved.</li>
         </ul>
       </section>

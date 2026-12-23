@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "gatsby";
 import styled from "styled-components";
 import caseStudies from "../../data/caseStudies";
-import blogPosts from "../../data/blog";
+import { allPosts as blogPosts } from "../../utils/blogPosts";
 import recommendations from "../../data/Recommendation";
 import { useReducedMotion } from "framer-motion";
 import { ClipReveal, StackItem, CountUp, Parallax, Reveal, ScrollMarquee, ScrollWords, SplitReveal } from "../motion/primitives";
@@ -262,7 +262,7 @@ export const Writing = () => {
         <WritingList>
           {posts.map((p) => (
             <li key={p.id}>
-              <Link to={`/blog/#post-${p.id}`}>
+              <Link to={p.path}>
                 <time>{p.dated.split(" - ")[0]}</time>
                 <h3>{p.title}</h3>
                 <p>{p.tagLine}</p>

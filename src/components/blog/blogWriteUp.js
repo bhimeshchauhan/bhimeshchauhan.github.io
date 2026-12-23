@@ -51,10 +51,11 @@ const parseTemplate = (tag, html) => {
 }
 
 export const BlogWriteUp = (props) => {
+    const Heading = props.heading || 'h2';
     return (
         <div className="blogWriteUp">
             <article className="uk-article uk-section-small">
-                <header className="uk-container">
+                {!props.bare && (<header className="uk-container">
                     <div className="author">
                         <img src="/me-avatar.webp" className="avatar" alt="Bhimesh Chauhan" width="48" height="48" style={{ borderRadius: "50%", objectFit: "cover", objectPosition: "50% 20%", width: 48, height: 48 }}/>
                         <div className="info uk-text-meta">
@@ -62,9 +63,9 @@ export const BlogWriteUp = (props) => {
                             <p>{props.article.dated}</p>
                         </div>
                     </div>
-                    <h2>{props.article.title}</h2>
+                    <Heading>{props.article.title}</Heading>
                     <p>{props.article.tagLine}</p>
-                </header>
+                </header>)}
                 {
                     props.article.description.map((item, idx) => (
                         ['bars', 'pairs', 'steps'].includes(item[0]) ?

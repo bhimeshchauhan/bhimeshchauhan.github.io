@@ -13,7 +13,9 @@ let curtain = null, covered = false, safety = 0, io = null, lenis = null, starte
 // Gatsby only prefetches in production builds; in dev (and on a cold link) the next page's code loads after the click. Start it earlier.
 const warmed = new Set();
 const warm = (path) => { if (warmed.has(path) || !window.___loader) return Promise.resolve(); warmed.add(path); return window.___loader.loadPage(path).catch(() => warmed.delete(path)); };
-const labelFor = (path) => (path.split("/").filter(Boolean).pop() || "home").replace(/[-_]/g, " ");
+// The transition names the section you are going to ("Blog", "Case studies"), never a long post title.
+const section = (path) => path.split("/").filter(Boolean)[0] || "";
+const labelFor = (path) => (section(path) || "home").replace(/[-_]/g, " ");
 
 /* ---------- smooth scroll ---------- */
 async function startLenis() {
@@ -34,7 +36,7 @@ function wipe(label, loaded, href) {
   const el = document.createElement("div");
   el.className = "pt"; el.setAttribute("aria-hidden", "true");
   const safeLabel = label.replace(/[<>&]/g, "");
-  const path = href.split("#")[0].split("?")[0].replace(/[<>&"]/g, "");
+  const path = ("/" + section(href.split("#")[0].split("?")[0]) + "/").replace("//", "/").replace(/[<>&"]/g, "");
   const mark = '<svg class="pt-b" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#ffb454"/><path fill="#07080c" fill-rule="evenodd" d="M9 6h8.5c3.9 0 6.2 2 6.2 5.1 0 2.1-1.1 3.6-2.9 4.3 2.4.6 3.8 2.3 3.8 4.8 0 3.5-2.7 5.8-7 5.8H9zm4.2 3.6V14h3.7c1.7 0 2.7-.8 2.7-2.2s-1-2.2-2.7-2.2zm0 7.8v5h4.2c1.9 0 3-.9 3-2.5s-1.1-2.5-3-2.5z"/></svg>';
   el.innerHTML = `<i class="pt-l pt-a"></i><i class="pt-l pt-d"></i><div class="pt-c">${mark}<span class="pt-label"><b>${safeLabel}</b></span><span class="pt-path">${path}</span></div>`;
   clearTimeout(safety);
